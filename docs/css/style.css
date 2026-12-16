@@ -46,7 +46,7 @@ h2 { font-size: 1.625rem; }
 h3 { font-size: 1.375rem; }
 p { margin: 0; }
 svg { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-button, input { font: inherit; color: inherit; }
+button, input, select { font: inherit; color: inherit; }
 button { cursor: pointer; touch-action: manipulation; }
 :focus-visible { outline: 3px solid var(--yazi); outline-offset: 2px; }
 .gizli { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
@@ -154,6 +154,7 @@ input:not([type]), select {
 .sayilar .genis { grid-column: 1 / -1; }
 .sayilar .genis dd { font-size: 1.625rem; }
 .bolum { margin: 32px 0 12px; }
+#ekran-profil > .alan, #ekran-profil > h3 { margin-top: 16px; }
 .kimlik { display: flex; align-items: center; gap: 16px; margin-bottom: 20px; }
 .kimlik > div { min-width: 0; }
 .avatar {
@@ -266,7 +267,9 @@ legend { padding: 0; margin-bottom: 8px; font-weight: 600; }
 .baslangic .hata:empty { display: none; }
 .kutu { display: flex; align-items: center; gap: 12px; min-height: 48px; cursor: pointer; }
 .kutu input { width: 28px; height: 28px; flex: none; margin: 0; accent-color: var(--ana); }
-a { color: #fdba74; }
+a:not(.dugme) { color: #fdba74; }
+a.dugme { color: var(--yazi); text-decoration: none; }
+a.dugme.ana { color: var(--ana-ustu); }
 
 /* Gizlilik ve koşullar sayfaları */
 .metin { padding-bottom: 48px; }

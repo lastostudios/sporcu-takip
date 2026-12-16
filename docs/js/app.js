@@ -1,6 +1,6 @@
 import { basHarfBuyuk, dil, dilSec, gunMetni, sayiYaz, siraMetni, t, tarihYaz } from './dil.js';
 import {
-  agirliklar, ayBilgisi, ayOzeti, bekleyenler, dogrula, gunAnahtari, gunFarki, ilerleme, kayitOlustur, oku,
+  agirliklar, ayBilgisi, ayOzeti, bekleyenler, dogrula, gunAnahtari, gunFarki, hepsiniSil, ilerleme, kayitOlustur, oku,
   RUTBELER, sayiOku, siradaki, sonKayit, yaz,
 } from './veri.js';
 
@@ -9,6 +9,9 @@ const RENKLER = {
   turuncu: '#f97316', mavi: '#60a5fa', yesil: '#4ade80', pembe: '#f472b6',
   sari: '#facc15', mor: '#c084fc', turkuaz: '#2dd4bf', kirmizi: '#f87171',
 };
+
+const UYGULAMA_SURUMU = '1.0.0';
+const EPOSTA = 'lastogroup@gmail.com';
 
 const ROZETLER = {
   demir: ['#94a3b8', 'M15 28l9-8 9 8'],
@@ -117,6 +120,10 @@ function dilUygula() {
     `<span>${tarihYaz(new Date(2024, 0, 1 + i), { weekday: 'short' })}</span>`).join('');
   $('renkler').innerHTML = Object.entries(RENKLER).map(([ad, kod]) =>
     `<input type="radio" name="renk" value="${kod}" aria-label="${t(ad)}" style="--renk:${kod}">`).join('');
+  for (const a of document.querySelectorAll('[data-sayfa]')) a.href = `${a.dataset.sayfa}.html#${dil}`;
+  $('surum').textContent = t('surum', { surum: UYGULAMA_SURUMU });
+  $('oneri-sikayet').href = `mailto:${EPOSTA}?subject=${encodeURIComponent('Sporcu Takip – Geri Bildirim')}&body=${
+    encodeURIComponent(`\n\n---\n${t('eposta_surum', { surum: UYGULAMA_SURUMU })}`)}`;
   const baglanti = (sayfa, metin) => `<a href="${sayfa}.html#${dil}" target="_blank" rel="noopener">${t(metin)}</a>`;
   $('ilk-onay-metin').innerHTML = t('onay', {
     kosullar: baglanti('terms', 'onay_kosullar'), gizlilik: baglanti('privacy', 'onay_gizlilik'),
@@ -487,7 +494,7 @@ function cizProfil() {
   const ay = ayOzeti(veri.kayitlar, bugun());
   $('foto-sec').innerHTML = veri.foto ? `<img src="${veri.foto}" alt="">`
     : isim ? esc([...isim][0].toLocaleUpperCase(dil)) : ikon('profil');
-  $('foto-sil').hidden = !veri.foto;
+  $('foto-degis').textContent = t(veri.foto ? 'foto_sil' : 'foto_sec');
   $('profil-isim').textContent = isim;
   $('profil-ozet').textContent = t('toplam_ozet', {
     rutbe: t(RUTBELER[durum.rutbe].ad), puan: durum.puan, n: Object.keys(durum.gunluk).length,
@@ -496,6 +503,11 @@ function cizProfil() {
   $('ay-puan').textContent = ay.puan;
   $('ay-en-cok').textContent = ay.enCok ?? '–';
   if ($('isim').value !== veri.isim) $('isim').value = veri.isim;
+  if (document.activeElement !== $('boy')) {
+    $('boy').value = veri.boy === null ? '' : sayiYaz(veri.boy);
+    alanHatasi('boy', '');
+  }
+  $('dil').value = veri.ayarlar.dil;
   $('kilo-sor').checked = veri.ayarlar.kiloSor;
   cizKilo();
 }
@@ -581,7 +593,10 @@ $('kilo-ekle').addEventListener('click', () => kiloAc(true));
 $('kilo-sor').addEventListener('change', (e) => degistir((v) => { v.ayarlar.kiloSor = e.target.checked; }));
 
 $('foto-sec').addEventListener('click', () => $('foto-dosya').click());
-$('foto-sil').addEventListener('click', () => degistir((v) => { v.foto = ''; }));
+$('foto-degis').addEventListener('click', () => {
+  if (veri.foto) degistir((v) => { v.foto = ''; });
+  else $('foto-dosya').click();
+});
 $('foto-dosya').addEventListener('change', async (e) => {
   const [dosya] = e.target.files;
   e.target.value = '';
@@ -598,7 +613,24 @@ $('foto-dosya').addEventListener('change', async (e) => {
 });
 
 $('isim').addEventListener('input', (e) => degistir((v) => { v.isim = e.target.value; }));
-$('isim').addEventListener('keydown', (e) => { if (e.key === 'Enter') e.target.blur(); });
+for (const alan of ['isim', 'boy']) $(alan).addEventListener('keydown', (e) => { if (e.key === 'Enter') e.target.blur(); });
+$('boy').addEventListener('change', (e) => {
+  const boy = sayiOku(e.target.value, 100, 250);
+  alanHatasi('boy', boy === undefined ? t('boy_hata') : '');
+  if (boy !== undefined) degistir((v) => { v.boy = boy; });
+});
+$('dil').addEventListener('change', (e) => {
+  if (!degistir((v) => { v.ayarlar.dil = e.target.value; })) return;
+  dilUygula();
+  ciz();
+});
+$('hepsini-sil').addEventListener('click', async () => {
+  if (await sor({ baslik: t('hepsini_sil_soru'), metin: t('hepsini_sil_metin'), evet: t('devam_sil') })
+    && await sor({ baslik: t('emin_misin'), metin: t('emin_metin'), evet: t('evet_sil') })) {
+    hepsiniSil();
+    location.reload();
+  }
+});
 
 $('yedek-indir').addEventListener('click', async () => {
   const dosya = new File([JSON.stringify(veri, null, 2)], `sporcu-takip-yedek-${bugun()}.json`, { type: 'application/json' });
@@ -634,6 +666,8 @@ $('yedek-dosya').addEventListener('change', async (e) => {
   }
   const metin = t('yedek_soru_metin', { s: yeni.sablonlar.length, k: Object.keys(yeni.kayitlar).length });
   if (await sor({ baslik: t('yedek_soru'), metin, evet: t('yukle') }) && degistir((v) => Object.assign(v, yeni, { tanitim: v.tanitim, kabul: v.kabul }))) {
+    dilUygula();
+    ciz();
     bildir(t('yedek_yuklendi'));
   }
 });
