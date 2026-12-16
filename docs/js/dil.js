@@ -143,7 +143,7 @@ export const t = (anahtar, degerler = {}) =>
   METINLER[dil][anahtar].replace(/\{(\w+)\}/g, (_, ad) => degerler[ad]);
 
 export const tarihYaz = (tarih, secenek) => tarih.toLocaleDateString(t('yerel'), secenek);
-export const sayiYaz = (n) => n.toLocaleString(t('yerel'), { maximumFractionDigits: 2 });
+export const sayiYaz = (n) => n.toLocaleString(t('yerel'), { maximumFractionDigits: 2, useGrouping: false });
 export const gunMetni = (fark) => (fark === 0 ? t('bugun') : fark === 1 ? t('dun') : t('gun_once', { n: fark }));
 export const basHarfBuyuk = (s) => s.charAt(0).toLocaleUpperCase(t('yerel')) + s.slice(1);
 

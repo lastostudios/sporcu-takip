@@ -1,5 +1,7 @@
-import { dil, dilSec, gunMetni, t, tarihYaz } from './dil.js';
-import { ayBilgisi, dogrula, gunAnahtari, gunFarki, kayitOlustur, oku, sayiOku, sonKayit, yaz } from './veri.js';
+import { basHarfBuyuk, dil, dilSec, gunMetni, sayiYaz, t, tarihYaz } from './dil.js';
+import {
+  agirliklar, ayBilgisi, bekleyenler, dogrula, gunAnahtari, gunFarki, kayitOlustur, oku, sayiOku, sonKayit, yaz,
+} from './veri.js';
 
 // Üstlerindeki koyu yazı hepsinde okunur (en az 4.5:1).
 const RENKLER = {
@@ -56,10 +58,22 @@ function bildir(metin) {
   bildirimZamani = setTimeout(() => { $('bildirim').textContent = ''; }, 2500);
 }
 
-const sablonKarti = (s, ek = '') => `
+const anahtardan = (gun) => {
+  const [y, a, g] = gun.split('-').map(Number);
+  return new Date(y, a - 1, g);
+};
+
+/** agirlik verilirse hareketler tek tek, son ağırlıklarıyla yazılır. */
+const sablonKarti = (s, ek = '', agirlik) => `
   <button type="button" class="sablon" data-id="${esc(s.id)}" style="--renk:${s.renk}" ${ek}>
     <i>${ikon('idman')}</i>
-    <span><b>${esc(s.ad)}</b><small>${esc(s.hareketler.map((h) => h.ad).join(', ')) || t('hareket_eklenmedi')}</small></span>
+    <span><b>${esc(s.ad)}</b>${
+      agirlik && s.hareketler.length
+        ? s.hareketler.map((h) => {
+          const kg = agirlik.bul(h.ad);
+          return `<span class="satir">${esc(h.ad)}${kg === undefined ? '' : `<em>${t('son_agirlik', { n: sayiYaz(kg) })}</em>`}</span>`;
+        }).join('')
+        : `<small>${esc(s.hareketler.map((h) => h.ad).join(', ')) || t('hareket_eklenmedi')}</small>`}</span>
   </button>`;
 
 /* Dil */
@@ -85,11 +99,13 @@ function dilUygula() {
 
 function ciz() {
   cizOzet();
+  cizBekleyen();
   cizTakvim();
-  $('sablonlar').innerHTML = veri.sablonlar.map((s) => sablonKarti(s)).join('')
+  const agirlik = agirliklar(veri.kayitlar);
+  $('sablonlar').innerHTML = veri.sablonlar.map((s) => sablonKarti(s, '', agirlik)).join('')
     || `<p class="bos">${t('sablon_yok')}</p>`;
   if ($('isim').value !== veri.isim) $('isim').value = veri.isim;
-  const gunler = Object.keys(veri.kayitlar);
+  const gunler = Object.keys(veri.kayitlar).filter((g) => veri.kayitlar[g].durum === 'tamamlandi');
   $('toplam').textContent = gunler.length;
   $('bu-ay').textContent = gunler.filter((g) => g.startsWith(bugun().slice(0, 7))).length;
 }
@@ -104,6 +120,30 @@ function cizOzet() {
     son ? esc(t('son_idman', { zaman: gunMetni(gunFarki(son.gun, bugun())), ad: son.ad })) : t('idman_yok')}</strong>`;
 }
 
+/** Cevap bekleyen planlar tek tek, en eskiden başlayarak sorulur. */
+function cizBekleyen() {
+  const gunler = bekleyenler(veri.kayitlar, bugun());
+  const [gun] = gunler;
+  $('bekleyen').hidden = !gun;
+  if (!gun) return;
+  $('bekleyen').innerHTML = `
+    <h3>${gunler.length > 1 ? t('bekleyen_cok', { n: gunler.length }) : t('bekleyen')}</h3>
+    <p>${esc(`${tarihYaz(anahtardan(gun), GUN_BICIMI)} – ${veri.kayitlar[gun].ad}`)}</p>
+    <div class="ikili" data-gun="${gun}">${cevapDugmeleri()}</div>`;
+}
+
+/** Cevap verildiyse verilen cevap, verilmediyse "Gittim" öne çıkar. */
+const cevapDugmeleri = (durum = 'planlandi') => [['gitmedi', 'gitmedim'], ['tamamlandi', 'gittim']].map(([deger, metin]) =>
+  `<button type="button" class="dugme${deger === (durum === 'planlandi' ? 'tamamlandi' : durum) ? ' ana' : ''}"
+    data-durum="${deger}" aria-pressed="${durum === deger}">${t(metin)}</button>`).join('');
+
+const durumYaz = (gun, durum) => degistir((v) => { v.kayitlar[gun].durum = durum; });
+
+$('bekleyen').addEventListener('click', (e) => {
+  const d = e.target.closest('button');
+  if (d) durumYaz(d.parentElement.dataset.gun, d.dataset.durum);
+});
+
 function cizTakvim() {
   const yil = gorunenAy.getFullYear();
   const ay = gorunenAy.getMonth();
@@ -115,9 +155,9 @@ function cizTakvim() {
     const tarih = new Date(yil, ay, g);
     const gun = gunAnahtari(tarih);
     const k = veri.kayitlar[gun];
-    html += `<button type="button" class="gun${gun === simdi ? ' bugun' : ''}" data-gun="${gun}"
-      aria-label="${esc(tarihYaz(tarih, GUN_BICIMI) + (k ? `, ${k.ad}` : ''))}"
-      ${gun === simdi ? 'aria-current="date"' : ''} ${gun > simdi ? 'disabled' : ''}
+    html += `<button type="button" class="gun${gun === simdi ? ' bugun' : ''}${k ? ` ${k.durum}` : ''}" data-gun="${gun}"
+      aria-label="${esc(tarihYaz(tarih, GUN_BICIMI) + (k ? `, ${k.ad}, ${t(k.durum)}` : ''))}"
+      ${gun === simdi ? 'aria-current="date"' : ''}
       style="${g === 1 ? `grid-column:${bosluk + 1};` : ''}${k ? `--renk:${k.renk}` : ''}"
       ><span>${g}</span>${k ? `<i></i><small>${esc(k.ad)}</small>` : ''}</button>`;
   }
@@ -155,11 +195,21 @@ function cizGun(degistiriliyor) {
   const k = veri.kayitlar[seciliGun];
   const ic = $('gun-icerik');
   if (k && !degistiriliyor) {
+    const onceki = agirliklar(veri.kayitlar, seciliGun);
     ic.innerHTML = `
       <h3 class="kayit-ad" style="--renk:${k.renk}">${esc(k.ad)}</h3>
+      ${k.planli && seciliGun <= bugun() ? `<div class="gittin">
+        <p class="soluk">${t('gittin_mi')}</p>
+        <div class="ikili">${cevapDugmeleri(k.durum)}</div>
+      </div>` : k.durum === 'tamamlandi' ? '' : `<p class="soluk">${basHarfBuyuk(t(k.durum))}</p>`}
       ${k.hareketler.length
-        ? `<ul class="kayit-hareketler">${k.hareketler.map((h) =>
-          `<li>${esc(h.ad)}${h.not ? `<small>${esc(h.not)}</small>` : ''}</li>`).join('')}</ul>`
+        ? `<ul class="kayit-hareketler">${k.hareketler.map((h, i) => {
+          const gecen = onceki.bul(h.ad);
+          return `<li><span>${esc(h.ad)}${h.not ? `<small>${esc(h.not)}</small>` : ''}</span>${k.durum === 'gitmedi' ? '' : `
+            <label><input data-sira="${i}" maxlength="6" inputmode="decimal" autocomplete="off" enterkeyhint="done"
+              value="${h.kg === undefined ? '' : sayiYaz(h.kg)}" aria-label="${esc(t('agirlik', { ad: h.ad }))}"
+              placeholder="${gecen === undefined ? '' : t('gecen', { n: sayiYaz(gecen) })}" aria-describedby="agirlik-hata">kg</label>`}</li>`;
+        }).join('')}</ul><p id="agirlik-hata" class="hata" role="alert"></p>`
         : `<p class="soluk">${t('hareket_yok')}</p>`}
       <div class="ikili">
         <button type="button" class="dugme tehlike" data-is="sil">${ikon('sil')}${t('sil')}</button>
@@ -167,7 +217,7 @@ function cizGun(degistiriliyor) {
       </div>`;
   } else if (veri.sablonlar.length) {
     ic.innerHTML = `
-      <p class="soluk">${t('hangi_yaptin')}</p>
+      <p class="soluk">${t(seciliGun > bugun() ? 'hangi_plan' : 'hangi_yaptin')}</p>
       <div class="liste">${veri.sablonlar.map((s) =>
         sablonKarti(s, k ? `aria-pressed="${s.id === k.sablonId}"` : '')).join('')}</div>
       ${k ? `<button type="button" class="dugme" data-is="vazgec">${t('vazgec')}</button>` : ''}`;
@@ -178,25 +228,54 @@ function cizGun(degistiriliyor) {
   }
 }
 
+function gunAc(gun) {
+  seciliGun = gun;
+  $('gun-baslik').textContent = tarihYaz(anahtardan(gun), GUN_BICIMI);
+  cizGun(false);
+  $('gun-paneli').showModal();
+}
+
 $('gunler').addEventListener('click', (e) => {
   const d = e.target.closest('button');
   if (!d) return;
-  seciliGun = d.dataset.gun;
-  const [y, a, g] = seciliGun.split('-').map(Number);
-  $('gun-baslik').textContent = tarihYaz(new Date(y, a - 1, g), GUN_BICIMI);
-  cizGun(false);
-  $('gun-paneli').showModal();
+  gunAc(d.dataset.gun);
 });
+
+// Her tuşta kaydedilir: panel geri tuşuyla kapansa da yazılan ağırlık kaybolmaz.
+$('gun-icerik').addEventListener('input', (e) => {
+  const kg = sayiOku(e.target.value, 0, 999);
+  e.target.setAttribute('aria-invalid', kg === undefined);
+  $('agirlik-hata').textContent = kg === undefined ? t('agirlik_hata') : '';
+  if (kg === undefined) return;
+  degistir((v) => {
+    const h = v.kayitlar[seciliGun].hareketler[e.target.dataset.sira];
+    if (kg === null) delete h.kg;
+    else h.kg = kg;
+  });
+});
+$('gun-icerik').addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.matches('input')) e.target.blur(); });
 
 $('gun-icerik').addEventListener('click', async (e) => {
   const d = e.target.closest('button');
   if (!d) return;
   const panel = $('gun-paneli');
+  const ic = e.currentTarget;
   if (d.dataset.id) {
     const sablon = veri.sablonlar.find((s) => s.id === d.dataset.id);
     if (degistir((v) => { v.kayitlar[seciliGun] = kayitOlustur(sablon, seciliGun, bugun(), v.kayitlar[seciliGun]); })) {
-      panel.close();
-      bildir(t('kaydedildi', { ad: sablon.ad }));
+      if (veri.kayitlar[seciliGun].durum === 'planlandi') {
+        panel.close();
+        bildir(t('plan_eklendi', { ad: sablon.ad }));
+      } else {
+        // Panel açık kalır: sıra ağırlıkları yazmakta.
+        cizGun(false);
+        $('gun-kapat').focus();
+      }
+    }
+  } else if (d.dataset.durum) {
+    if (durumYaz(seciliGun, d.dataset.durum)) {
+      cizGun(false);
+      ic.querySelector(`[data-durum="${d.dataset.durum}"]`).focus();
     }
   } else if (d.dataset.is === 'sil') {
     if (await sor({ baslik: t('kayit_sil'), metin: t('kayit_sil_metin'), evet: t('sil') })
