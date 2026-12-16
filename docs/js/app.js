@@ -1,6 +1,7 @@
 import { basHarfBuyuk, dil, dilSec, gunMetni, sayiYaz, t, tarihYaz } from './dil.js';
 import {
-  agirliklar, ayBilgisi, bekleyenler, dogrula, gunAnahtari, gunFarki, kayitOlustur, oku, sayiOku, sonKayit, yaz,
+  agirliklar, ayBilgisi, bekleyenler, dogrula, gunAnahtari, gunFarki, ilerleme, kayitOlustur, oku,
+  RUTBELER, sayiOku, sonKayit, yaz,
 } from './veri.js';
 
 // Üstlerindeki koyu yazı hepsinde okunur (en az 4.5:1).
@@ -9,9 +10,20 @@ const RENKLER = {
   sari: '#facc15', mor: '#c084fc', turkuaz: '#2dd4bf', kirmizi: '#f87171',
 };
 
+const ROZETLER = {
+  demir: ['#94a3b8', 'M15 28l9-8 9 8'],
+  bronz: ['#d98e4a', 'M15 25l9-8 9 8M15 33l9-8 9 8'],
+  gumus: ['#e2e8f0', 'M15 21l9-8 9 8M15 29l9-8 9 8M15 37l9-8 9 8'],
+  altin: ['#facc15', 'M24 13l3.4 7 7.6 1-5.5 5.3 1.3 7.7-6.8-3.7-6.8 3.7 1.3-7.7L13 21l7.6-1z'],
+  platin: ['#5eead4', 'M14 32V18l6 5 4-8 4 8 6-5v14z'],
+  elmas: ['#7dd3fc', 'M16 16h16l5 7-13 13-13-13zM11 23h26M20 23l4 13 4-13-4-7z'],
+};
+
 const $ = (id) => document.getElementById(id);
 const esc = (s) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const ikon = (ad) => `<svg aria-hidden="true"><use href="#i-${ad}"/></svg>`;
+const rozet = (ad) => `<svg class="rozet" viewBox="0 0 48 48" aria-hidden="true">
+  <path fill="${ROZETLER[ad][0]}" stroke="none" d="M24 1 44 12.5v23L24 47 4 35.5v-23z"/><path d="${ROZETLER[ad][1]}"/></svg>`;
 const bugun = () => gunAnahtari(new Date());
 const GUN_BICIMI = { day: 'numeric', month: 'long', weekday: 'long' };
 
@@ -34,6 +46,22 @@ function degistir(islem) {
   }
   veri = yeni;
   ciz();
+  return true;
+}
+
+/** Kayıt değişikliği; rütbe atlatırsa kutlar. */
+function idmanYaz(islem) {
+  const { rutbe: eski } = ilerleme(veri.kayitlar, bugun());
+  if (!degistir(islem)) return false;
+  const { rutbe, puan } = ilerleme(veri.kayitlar, bugun());
+  if (rutbe > eski) {
+    const { ad } = RUTBELER[rutbe];
+    const renkler = Object.values(RENKLER);
+    $('kutlama-rozet').innerHTML = rozet(ad) + Array.from({ length: 16 }, (_, i) =>
+      `<i style="--aci:${i * 22.5}deg;--renk:${renkler[i % renkler.length]}"></i>`).join('');
+    $('kutlama-metin').textContent = t('rutbe_metin', { puan, rutbe: t(ad) });
+    $('kutlama').showModal();
+  }
   return true;
 }
 
@@ -113,11 +141,17 @@ function ciz() {
 function cizOzet() {
   const son = sonKayit(veri.kayitlar, bugun());
   const isim = veri.isim.trim();
+  const durum = ilerleme(veri.kayitlar, bugun());
+  const { ad: rutbe } = RUTBELER[durum.rutbe];
   const ozet = $('ozet');
   ozet.classList.toggle('dolu', !!son);
   ozet.style.setProperty('--renk', son ? son.renk : 'var(--kart)');
   ozet.innerHTML = `${isim ? `<span>${esc(t('merhaba', { isim }))}</span>` : ''}<strong>${
-    son ? esc(t('son_idman', { zaman: gunMetni(gunFarki(son.gun, bugun())), ad: son.ad })) : t('idman_yok')}</strong>`;
+    son ? esc(t('son_idman', { zaman: gunMetni(gunFarki(son.gun, bugun())), ad: son.ad })) : t('idman_yok')}</strong>
+    <dl class="durum">${[
+      ['rutbe', rozet(rutbe) + t(rutbe)], ['puan', durum.puan],
+      ['seri', `🔥 ${t('seri_hafta', { n: durum.seri })}`], ['bu_hafta', `${durum.buHafta}/${durum.hedef}`],
+    ].map(([ad, deger]) => `<div><dt>${t(ad)}</dt><dd>${deger}</dd></div>`).join('')}</dl>`;
 }
 
 /** Cevap bekleyen planlar tek tek, en eskiden başlayarak sorulur. */
@@ -137,7 +171,7 @@ const cevapDugmeleri = (durum = 'planlandi') => [['gitmedi', 'gitmedim'], ['tama
   `<button type="button" class="dugme${deger === (durum === 'planlandi' ? 'tamamlandi' : durum) ? ' ana' : ''}"
     data-durum="${deger}" aria-pressed="${durum === deger}">${t(metin)}</button>`).join('');
 
-const durumYaz = (gun, durum) => degistir((v) => { v.kayitlar[gun].durum = durum; });
+const durumYaz = (gun, durum) => idmanYaz((v) => { v.kayitlar[gun].durum = durum; });
 
 $('bekleyen').addEventListener('click', (e) => {
   const d = e.target.closest('button');
@@ -262,7 +296,7 @@ $('gun-icerik').addEventListener('click', async (e) => {
   const ic = e.currentTarget;
   if (d.dataset.id) {
     const sablon = veri.sablonlar.find((s) => s.id === d.dataset.id);
-    if (degistir((v) => { v.kayitlar[seciliGun] = kayitOlustur(sablon, seciliGun, bugun(), v.kayitlar[seciliGun]); })) {
+    if (idmanYaz((v) => { v.kayitlar[seciliGun] = kayitOlustur(sablon, seciliGun, bugun(), v.kayitlar[seciliGun]); })) {
       if (veri.kayitlar[seciliGun].durum === 'planlandi') {
         panel.close();
         bildir(t('plan_eklendi', { ad: sablon.ad }));

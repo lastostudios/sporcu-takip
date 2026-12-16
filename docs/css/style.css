@@ -96,6 +96,11 @@ nav [aria-current] { color: var(--ana); }
 .ozet { display: grid; align-content: center; gap: 4px; min-height: 112px; padding: 20px; border-radius: 20px; background: var(--renk); }
 .ozet.dolu { color: var(--ana-ustu); }
 .ozet strong { font: 600 1.875rem/1.1 var(--dar); }
+.durum { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0 0; color: var(--yazi); }
+.durum div { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; min-height: 48px; padding: 8px 12px; border-radius: 12px; background: var(--zemin); }
+.durum dt { white-space: nowrap; color: var(--soluk); font-size: .9375rem; }
+.durum dd { display: flex; align-items: center; gap: 6px; margin: 0; font: 600 1.25rem/1.1 var(--dar); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rozet { width: 28px; height: 28px; stroke: var(--ana-ustu); stroke-width: 3; }
 .ay-baslik { display: flex; align-items: center; justify-content: space-between; margin: 20px 0 12px; }
 .hafta, .gunler { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
 .hafta { margin-bottom: 4px; text-align: center; color: var(--soluk); font-size: .875rem; }
@@ -233,8 +238,18 @@ a { color: #fdba74; }
 .metin > p a { display: inline-block; padding: 12px 4px; }
 .metin article + article { padding-top: 32px; border-top: 1px solid var(--cizgi); }
 
-#soru { width: calc(100% - 32px); max-width: 400px; padding: 24px; border-radius: 20px; }
-#soru p { margin: 8px 0 24px; color: var(--soluk); }
+#kutlama { overflow: hidden; text-align: center; }
+#kutlama-rozet { position: relative; height: 144px; margin-bottom: 16px; }
+#kutlama-rozet .rozet { width: 144px; height: 144px; animation: belir .6s cubic-bezier(.2, 1.6, .4, 1) both; }
+#kutlama-rozet i {
+  position: absolute; left: 50%; top: 50%; width: 8px; height: 14px; margin: -7px -4px; border-radius: 2px; background: var(--renk); opacity: 0;
+  animation: sac .9s .15s ease-out;
+}
+@keyframes belir { from { transform: scale(.2) rotate(-30deg); opacity: 0; } }
+@keyframes sac { from { opacity: 1; transform: rotate(var(--aci)); } to { opacity: 0; transform: rotate(var(--aci)) translateY(-170px); } }
+
+#soru, #kutlama { width: calc(100% - 32px); max-width: 400px; padding: 24px; border-radius: 20px; }
+#soru p, #kutlama p { margin: 8px 0 24px; color: var(--soluk); }
 
 #bildirim {
   position: fixed; z-index: 3; left: 50%; bottom: calc(var(--menu) + var(--alt) + 16px); transform: translateX(-50%);
