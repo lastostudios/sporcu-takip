@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Sporcu Takip</title>
   <meta name="description" content="Hangi gün hangi idmanı yaptığını unutma.">
-  <meta name="theme-color" content="#111827">
-  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#f4f1ea">
+  <meta name="color-scheme" content="light">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Sporcu Takip">
   <meta name="format-detection" content="telephone=no">
   <link rel="manifest" href="manifest.json">
@@ -43,8 +43,8 @@
   <main>
     <section id="ekran-takvim">
       <h1 class="gizli" data-t="takvim"></h1>
-      <div id="ozet" class="ozet"></div>
-      <div id="bekleyen" class="kart" hidden></div>
+      <div id="ozet"></div>
+      <div id="bekleyen" hidden></div>
       <div class="ay-baslik">
         <button type="button" class="ikon-dugme" id="onceki-ay" data-t-etiket="onceki_ay"><svg aria-hidden="true"><use href="#i-sol"/></svg></button>
         <h2 id="ay-adi" aria-live="polite"></h2>
@@ -64,46 +64,46 @@
       <h1 data-t="arkadaslar"></h1>
       <div class="yakinda">
         <ol class="siralama" inert aria-hidden="true"></ol>
-        <div class="perde"><p><strong data-t="yakinda"></strong><span data-t="yakinda_metin"></span></p></div>
+        <div class="perde"><strong data-t="yakinda"></strong><span data-t="yakinda_metin"></span></div>
       </div>
     </section>
 
     <section id="ekran-profil" hidden>
-      <h1 data-t="profil"></h1>
       <div class="kimlik">
         <button type="button" class="avatar" id="foto-sec" data-t-etiket="foto_sec"></button>
         <div>
-          <h2 id="profil-isim"></h2>
-          <p id="profil-ozet" class="soluk"></p>
+          <h1 id="profil-isim"></h1>
           <button type="button" class="metin-dugme" id="foto-degis"></button>
         </div>
       </div>
+      <dl id="profil-ozet" class="rakamlar"></dl>
       <input type="file" id="foto-dosya" accept="image/*" hidden>
 
-      <div class="kart">
+      <div class="bolum">
         <h2 data-t="ay_ozeti"></h2>
-        <dl class="sayilar">
+        <dl class="cizelge">
           <div><dt data-t="ay_sayi"></dt><dd id="ay-sayi"></dd></div>
           <div><dt data-t="ay_puan"></dt><dd id="ay-puan"></dd></div>
-          <div class="genis"><dt data-t="ay_en_cok"></dt><dd id="ay-en-cok"></dd></div>
+          <div><dt data-t="ay_en_cok"></dt><dd id="ay-en-cok"></dd></div>
         </dl>
       </div>
 
-      <div class="kart">
+      <div class="bolum">
         <h2 data-t="kilo_takibi"></h2>
         <div id="kilo-icerik"></div>
         <button type="button" class="dugme" id="kilo-ekle"><svg aria-hidden="true"><use href="#i-arti"/></svg><span data-t="kilo_ekle"></span></button>
       </div>
 
-      <div class="kart">
+      <div class="bolum">
         <h2 data-t="global_siralama"></h2>
         <div class="yakinda">
           <ol class="siralama" inert aria-hidden="true"></ol>
-          <div class="perde"><p><strong data-t="yakinda"></strong><span data-t="yakinda_metin"></span></p></div>
+          <div class="perde"><strong data-t="yakinda"></strong><span data-t="yakinda_metin"></span></div>
         </div>
       </div>
 
-      <h2 class="bolum" data-t="ayarlar"></h2>
+      <div class="bolum">
+      <h2 data-t="ayarlar"></h2>
       <label class="alan"><span data-t="isim"></span>
         <input id="isim" maxlength="30" autocomplete="given-name" enterkeyhint="done">
       </label>
@@ -115,24 +115,30 @@
         <select id="dil"><option value="" data-t="dil_oto"></option><option value="tr" lang="tr">Türkçe</option><option value="en" lang="en">English</option></select>
       </label>
       <label class="kutu"><input type="checkbox" id="kilo-sor"><span data-t="kilo_sor"></span></label>
-      <button type="button" class="dugme" id="tanitim-tekrar"><svg aria-hidden="true"><use href="#i-oynat"/></svg><span data-t="tanitim_tekrar"></span></button>
 
+      <div class="satirlar">
+        <button type="button" class="dugme" id="tanitim-tekrar"><svg aria-hidden="true"><use href="#i-oynat"/></svg><span data-t="tanitim_tekrar"></span></button>
+      </div>
       <h3 data-t="yedekleme"></h3>
       <p class="soluk" data-t="yedek_metin"></p>
-      <div class="liste">
+      <div class="satirlar">
         <button type="button" class="dugme" id="yedek-indir"><svg aria-hidden="true"><use href="#i-indir"/></svg><span data-t="yedek_indir"></span></button>
         <button type="button" class="dugme" id="yedek-yukle"><svg aria-hidden="true"><use href="#i-yukle"/></svg><span data-t="yedek_yukle"></span></button>
         <button type="button" class="dugme tehlike" id="hepsini-sil"><svg aria-hidden="true"><use href="#i-sil"/></svg><span data-t="hepsini_sil"></span></button>
       </div>
       <input type="file" id="yedek-dosya" accept=".json,application/json" hidden>
-      <a class="dugme ana" id="oneri-sikayet"><svg aria-hidden="true"><use href="#i-mektup"/></svg><span data-t="oneri_sikayet"></span></a>
+      <a class="dugme" id="oneri-sikayet"><svg aria-hidden="true"><use href="#i-mektup"/></svg><span data-t="oneri_sikayet"></span></a>
 
-      <h2 class="bolum" data-t="hakkinda"></h2>
+      </div>
+
+      <div class="bolum">
+      <h2 data-t="hakkinda"></h2>
       <p class="soluk">Sporcu Takip · <span id="surum"></span></p>
-      <div class="liste">
+      <div class="satirlar">
         <a class="dugme" href="https://github.com/lastostudios/sporcu-takip" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-kod"/></svg><span data-t="kaynak"></span></a>
         <a class="dugme" data-sayfa="privacy" href="privacy.html" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-belge"/></svg><span data-t="gizlilik"></span></a>
         <a class="dugme" data-sayfa="terms" href="terms.html" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-belge"/></svg><span data-t="kosullar"></span></a>
+      </div>
       </div>
     </section>
   </main>
@@ -179,7 +185,7 @@
     </form>
   </dialog>
 
-  <dialog id="tanitim" class="tam" autofocus data-t-etiket="tanitim">
+  <dialog id="tanitim" class="tam" tabindex="-1" data-t-etiket="tanitim">
     <div class="tanitim-ic">
       <button type="button" class="dugme sade" id="tanitim-atla" data-t="atla"></button>
       <div id="tanitim-sayfalar" class="sayfalar" tabindex="0"></div>

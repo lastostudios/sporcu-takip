@@ -10,17 +10,17 @@ export const METINLER = {
     bozuk: 'Veriler okunamadı', bozuk_metin: 'Kayıtlı veriler bozulmuş. Profil ekranından son yedeğini yükleyebilirsin.',
     /* Tanıtım */
     tanitim: 'Tanıtım', atla: 'Atla', ileri: 'İleri', basla: 'Başla', sayfa: 'Sayfa {n} / {toplam}',
-    tanitim_1: 'Kendi idmanını kur', tanitim_1_metin: 'Bacak, göğüs, sırt… İdmanlarını ve hareketlerini kendin oluştur.',
-    tanitim_2: 'Ne yaptığını unutma', tanitim_2_metin: 'Takvimde hangi gün ne yaptığını işaretle, kaldırdığın ağırlığı yaz.',
-    tanitim_3: 'İleriyi planla', tanitim_3_metin: 'Gelecek günlere idman koy. Gittiğinde işaretle, daha çok puan kazan.',
-    tanitim_4: 'Seri yap, rütbe atla', tanitim_4_metin: 'Haftada en az 3 gün idman yap, serini büyüt, Demir’den Elmas’a yüksel.',
+    tanitim_1: 'İdmanını kur', tanitim_1_metin: 'İdmanlarını ve hareketlerini kendin oluştur.',
+    tanitim_2: 'Unutma', tanitim_2_metin: 'Hangi gün ne yaptığını takvimde işaretle.',
+    tanitim_3: 'Planla', tanitim_3_metin: 'Gelecek günlere idman koy, gidince işaretle.',
+    tanitim_4: 'Seri yap', tanitim_4_metin: 'Haftada en az 3 gün gel, puan topla, rütbe atla.',
     hosgeldin: 'Seni tanıyalım', hosgeldin_metin: 'Bilgilerin yalnızca bu telefonda kalır.',
     isim: 'İsim', isim_hata: 'İsmini yaz.', boy: 'Boy (cm)', boy_istege: 'Boy (cm, isteğe bağlı)', boy_hata: 'Boy 100 ile 250 cm arasında olmalı.',
     onay: '{kosullar} ve {gizlilik} okudum, kabul ediyorum.', onay_kosullar: 'Kullanım koşullarını', onay_gizlilik: 'gizlilik politikasını',
     onay_hata: 'Devam etmek için kutuyu işaretle.', devam: 'Devam et',
     /* Takvim */
-    onceki_ay: 'Önceki ay', sonraki_ay: 'Sonraki ay', merhaba: 'Merhaba, {isim}',
-    son_idman: 'Son idman: {zaman} – {ad}', idman_yok: 'Henüz idman eklemedin',
+    onceki_ay: 'Önceki ay', sonraki_ay: 'Sonraki ay',
+    son_idman: 'Son: {zaman} – {ad}', idman_yok: 'Henüz idman eklemedin',
     planlandi: 'planlandı', tamamlandi: 'tamamlandı', gitmedi: 'gidilmedi',
     rutbe: 'Rütbe', puan: 'Puan', seri: 'Seri', seri_hafta: '{n} hafta', bu_hafta: 'Bu hafta',
     /* Gün paneli */
@@ -31,8 +31,7 @@ export const METINLER = {
     kayit_sil: 'Kayıt silinsin mi?', kayit_sil_metin: 'Bu günün idman kaydı silinecek.', kayit_silindi: 'Kayıt silindi',
     bekleyen: 'Cevap bekleyen plan', bekleyen_cok: 'Cevap bekleyen {n} plan',
     /* Öneri */
-    oneri_dun: '{zaman} {ad} attın, bugün sıra{sira}', oneri_ilk: 'Bugün {ad} ile başla', bugun_tamam: 'Bugün tamam 💪',
-    bugun_plan: 'Bugünün planı: {ad}', ekle: 'Bugüne ekle',
+    bugun_tamam: 'Bugün tamam', bugun_idman: 'Bugün: {ad}', idman_yap: 'İlk idmanını kur', ekle: 'Bugüne ekle',
     /* Rütbeler */
     demir: 'Demir', bronz: 'Bronz', gumus: 'Gümüş', altin: 'Altın', platin: 'Platin', elmas: 'Elmas',
     rutbe_atladin: 'Rütbe atladın!', rutbe_metin: '{puan} puana ulaştın. Yeni rütben: {rutbe}.',
@@ -47,7 +46,7 @@ export const METINLER = {
     idman_sil: 'İdmanı sil', idman_sil_soru: 'İdman silinsin mi?', idman_sil_metin: 'Şablon silinecek. Takvimdeki geçmiş kayıtların durur.', idman_silindi: 'İdman silindi',
     turuncu: 'Turuncu', mavi: 'Mavi', yesil: 'Yeşil', pembe: 'Pembe', sari: 'Sarı', mor: 'Mor', turkuaz: 'Turkuaz', kirmizi: 'Kırmızı',
     /* Profil */
-    toplam_ozet: '{rutbe} · {puan} puan · {n} idman', foto_sec: 'Profil fotoğrafı seç', foto_sil: 'Fotoğrafı kaldır',
+    foto_sec: 'Profil fotoğrafı seç', foto_sil: 'Fotoğrafı kaldır',
     foto_hata: 'Fotoğraf açılamadı', foto_hata_metin: 'Bu dosya okunamadı. Başka bir fotoğraf dene.',
     ay_ozeti: 'Bu ayın özeti', ay_sayi: 'İdman', ay_puan: 'Kazanılan puan', ay_en_cok: 'En çok yapılan',
     kilo_takibi: 'Kilo takibi', kilo_ekle: 'Bugünkü kilonu gir', kilo_yok: 'Henüz kilo girmedin.', kilo_tek: 'Grafik için en az iki günün kilosu gerekiyor.',
@@ -56,7 +55,7 @@ export const METINLER = {
     kilo_soru: 'Bugünkü kilon?', kilo_etiket: 'Kilo (kg)', kilo_hata: 'Kilo 20 ile 400 kg arasında olmalı.', bugun_gec: 'Bugün geç',
     kilo_sorma: 'Kilo takibi yapmak istemiyorum, bir daha sorma', kilo_kaydedildi: 'Kilon kaydedildi',
     /* Yakında */
-    global_siralama: 'Global Sıralama', yakinda: 'Yakında', yakinda_metin: 'Bu özellik şu an aktif değil, yakında geliyor',
+    global_siralama: 'Global Sıralama', yakinda: 'Çok yakında', yakinda_metin: 'Arkadaşlarını ekleyip yarışabileceksin',
     /* Ayarlar */
     ayarlar: 'Ayarlar', dil: 'Dil', dil_oto: 'Otomatik (telefonun dili)', kilo_sor: 'Her gün kilomu sor', tanitim_tekrar: 'Tanıtımı tekrar izle',
     yedekleme: 'Yedekleme', yedek_metin: 'Verilerin yalnızca bu telefonda durur. Telefon verileri silebilir; ara sıra yedek al.',
@@ -78,16 +77,16 @@ export const METINLER = {
     kayit_hata: 'Could not save', kayit_hata_metin: 'Your phone’s storage may be full or turned off.',
     bozuk: 'Could not read your data', bozuk_metin: 'The saved data is damaged. You can load your last backup from the Profile screen.',
     tanitim: 'Introduction', atla: 'Skip', ileri: 'Next', basla: 'Start', sayfa: 'Page {n} of {toplam}',
-    tanitim_1: 'Build your own workouts', tanitim_1_metin: 'Legs, chest, back… Create your workouts and exercises your way.',
-    tanitim_2: 'Never forget what you did', tanitim_2_metin: 'Mark each workout on the calendar and note the weight you lifted.',
-    tanitim_3: 'Plan ahead', tanitim_3_metin: 'Add workouts to future days. Check in when you go and earn more points.',
-    tanitim_4: 'Build a streak, rank up', tanitim_4_metin: 'Train at least 3 days a week, grow your streak and climb from Iron to Diamond.',
+    tanitim_1: 'Build it', tanitim_1_metin: 'Create your own workouts and exercises.',
+    tanitim_2: 'Don’t forget', tanitim_2_metin: 'Mark what you did on the calendar.',
+    tanitim_3: 'Plan it', tanitim_3_metin: 'Put workouts on future days, check in when you go.',
+    tanitim_4: 'Keep the streak', tanitim_4_metin: 'Show up 3 days a week, earn points, rank up.',
     hosgeldin: 'About you', hosgeldin_metin: 'Your details stay on this phone.',
     isim: 'Name', isim_hata: 'Enter your name.', boy: 'Height (cm)', boy_istege: 'Height (cm, optional)', boy_hata: 'Height must be between 100 and 250 cm.',
     onay: 'I have read and accept the {kosullar} and the {gizlilik}.', onay_kosullar: 'terms of use', onay_gizlilik: 'privacy policy',
     onay_hata: 'Tick the box to continue.', devam: 'Continue',
-    onceki_ay: 'Previous month', sonraki_ay: 'Next month', merhaba: 'Hi, {isim}',
-    son_idman: 'Last workout: {zaman} – {ad}', idman_yok: 'No workouts yet',
+    onceki_ay: 'Previous month', sonraki_ay: 'Next month',
+    son_idman: 'Last: {zaman} – {ad}', idman_yok: 'No workouts yet',
     planlandi: 'planned', tamamlandi: 'completed', gitmedi: 'skipped',
     rutbe: 'Rank', puan: 'Points', seri: 'Streak', seri_hafta: '{n} wk', bu_hafta: 'This week',
     hangi_yaptin: 'Which workout did you do?', hangi_plan: 'Which workout are you planning?', once_sablon: 'You need to create a workout first.',
@@ -96,8 +95,7 @@ export const METINLER = {
     agirlik: '{ad} weight, kg', agirlik_hata: 'Weight must be a number between 0 and 999.',
     kayit_sil: 'Delete this entry?', kayit_sil_metin: 'The workout entry for this day will be deleted.', kayit_silindi: 'Entry deleted',
     bekleyen: 'Plan waiting for an answer', bekleyen_cok: '{n} plans waiting for an answer',
-    oneri_dun: 'You did {ad} {zaman}. Next up: {sira}', oneri_ilk: 'Start today with {ad}', bugun_tamam: 'Done for today 💪',
-    bugun_plan: 'Today’s plan: {ad}', ekle: 'Add to today',
+    bugun_tamam: 'Today done', bugun_idman: 'Today: {ad}', idman_yap: 'Build your first workout', ekle: 'Add to today',
     demir: 'Iron', bronz: 'Bronze', gumus: 'Silver', altin: 'Gold', platin: 'Platinum', elmas: 'Diamond',
     rutbe_atladin: 'You ranked up!', rutbe_metin: 'You reached {puan} points. Your new rank: {rutbe}.',
     sablon_yok: 'You have no workouts yet. Create yours here, such as Legs, Chest or Back.',
@@ -109,7 +107,7 @@ export const METINLER = {
     idman_ad_hata: 'Give the workout a name.', hareket_hata: 'Enter a name for exercise {n}.',
     idman_sil: 'Delete workout', idman_sil_soru: 'Delete this workout?', idman_sil_metin: 'The workout will be deleted. Past calendar entries stay.', idman_silindi: 'Workout deleted',
     turuncu: 'Orange', mavi: 'Blue', yesil: 'Green', pembe: 'Pink', sari: 'Yellow', mor: 'Purple', turkuaz: 'Teal', kirmizi: 'Red',
-    toplam_ozet: '{rutbe} · Points: {puan} · Workouts: {n}', foto_sec: 'Choose a profile photo', foto_sil: 'Remove photo',
+    foto_sec: 'Choose a profile photo', foto_sil: 'Remove photo',
     foto_hata: 'Could not open the photo', foto_hata_metin: 'This file could not be read. Try another photo.',
     ay_ozeti: 'This month', ay_sayi: 'Workouts', ay_puan: 'Points earned', ay_en_cok: 'Most frequent',
     kilo_takibi: 'Body weight', kilo_ekle: 'Enter today’s weight', kilo_yok: 'No weight entered yet.', kilo_tek: 'The chart needs weights from at least two days.',
@@ -117,7 +115,7 @@ export const METINLER = {
     grafik: 'Weight chart: started at {ilk} kg, ended at {son} kg. Lowest {az}, highest {cok} kg.',
     kilo_soru: 'Your weight today?', kilo_etiket: 'Weight (kg)', kilo_hata: 'Weight must be between 20 and 400 kg.', bugun_gec: 'Skip today',
     kilo_sorma: 'I don’t want to track my weight, don’t ask again', kilo_kaydedildi: 'Weight saved',
-    global_siralama: 'Global Ranking', yakinda: 'Coming soon', yakinda_metin: 'This feature is not active yet, it is coming soon',
+    global_siralama: 'Global Ranking', yakinda: 'Coming soon', yakinda_metin: 'You will be able to add friends and compete',
     ayarlar: 'Settings', dil: 'Language', dil_oto: 'Automatic (phone language)', kilo_sor: 'Ask my weight every day', tanitim_tekrar: 'Watch the introduction again',
     yedekleme: 'Backup', yedek_metin: 'Your data stays only on this phone. The phone may clear it, so back up from time to time.',
     yedek_indir: 'Download backup', yedek_yukle: 'Load backup', yedek_iniyor: 'Downloading backup',
@@ -146,12 +144,3 @@ export const tarihYaz = (tarih, secenek) => tarih.toLocaleDateString(t('yerel'),
 export const sayiYaz = (n) => n.toLocaleString(t('yerel'), { maximumFractionDigits: 2, useGrouping: false });
 export const gunMetni = (fark) => (fark === 0 ? t('bugun') : fark === 1 ? t('dun') : t('gun_once', { n: fark }));
 export const basHarfBuyuk = (s) => s.charAt(0).toLocaleUpperCase(t('yerel')) + s.slice(1);
-
-/** Türkçe bulunma eki: Göğüs'te, Bacak'ta, Kol'da. Okunuşu bilinmeyen sonlarda (rakam, kısaltma) iki nokta. */
-export function siraMetni(ad) {
-  if (dil !== 'tr') return ad;
-  const kucuk = ad.toLocaleLowerCase('tr');
-  const unlu = kucuk.match(/[aeıioöuü](?=[^aeıioöuü]*$)/)?.[0];
-  if (!unlu || !/[a-zçğıöşü]$/.test(kucuk)) return `: ${ad}`;
-  return ` ${ad}’${/[fstkçşhp]$/.test(kucuk) ? 't' : 'd'}${'aıou'.includes(unlu) ? 'a' : 'e'}`;
-}

@@ -1,10 +1,10 @@
-import { basHarfBuyuk, dil, dilSec, gunMetni, sayiYaz, siraMetni, t, tarihYaz } from './dil.js';
+import { basHarfBuyuk, dil, dilSec, gunMetni, sayiYaz, t, tarihYaz } from './dil.js';
 import {
   agirliklar, ayBilgisi, ayOzeti, bekleyenler, dogrula, gunAnahtari, gunFarki, hepsiniSil, ilerleme, kayitOlustur, oku,
   RUTBELER, sayiOku, siradaki, sonKayit, yaz,
 } from './veri.js';
 
-// Üstlerindeki koyu yazı hepsinde okunur (en az 4.5:1).
+// İdman renkleri; arayüzde yalnızca küçük şerit olarak görünür.
 const RENKLER = {
   turuncu: '#f97316', mavi: '#60a5fa', yesil: '#4ade80', pembe: '#f472b6',
   sari: '#facc15', mor: '#c084fc', turkuaz: '#2dd4bf', kirmizi: '#f87171',
@@ -14,19 +14,21 @@ const UYGULAMA_SURUMU = '1.0.0';
 const EPOSTA = 'lastogroup@gmail.com';
 
 const ROZETLER = {
-  demir: ['#94a3b8', 'M15 28l9-8 9 8'],
-  bronz: ['#d98e4a', 'M15 25l9-8 9 8M15 33l9-8 9 8'],
-  gumus: ['#e2e8f0', 'M15 21l9-8 9 8M15 29l9-8 9 8M15 37l9-8 9 8'],
-  altin: ['#facc15', 'M24 13l3.4 7 7.6 1-5.5 5.3 1.3 7.7-6.8-3.7-6.8 3.7 1.3-7.7L13 21l7.6-1z'],
-  platin: ['#5eead4', 'M14 32V18l6 5 4-8 4 8 6-5v14z'],
-  elmas: ['#7dd3fc', 'M16 16h16l5 7-13 13-13-13zM11 23h26M20 23l4 13 4-13-4-7z'],
+  demir: 'M12 24h24',
+  bronz: 'M12 18h24M12 30h24',
+  gumus: 'M12 13h24M12 24h24M12 35h24',
+  altin: 'M12 30l12-12 12 12',
+  platin: 'M12 23l12-11 12 11M12 36l12-11 12 11',
+  elmas: 'M24 9l14 15-14 15-14-15z',
 };
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const ikon = (ad) => `<svg aria-hidden="true"><use href="#i-${ad}"/></svg>`;
 const rozet = (ad) => `<svg class="rozet" viewBox="0 0 48 48" aria-hidden="true">
-  <path fill="${ROZETLER[ad][0]}" stroke="none" d="M24 1 44 12.5v23L24 47 4 35.5v-23z"/><path d="${ROZETLER[ad][1]}"/></svg>`;
+  <path fill="#111" stroke="none" d="M0 0h48v48H0z"/><path d="${ROZETLER[ad]}"/></svg>`;
+/** Dev yazının puntosu en uzun kelimeye göre ayarlanır. */
+const enUzun = (metin) => Math.max(...metin.split(/\s+/).map((k) => k.length));
 const bugun = () => gunAnahtari(new Date());
 const GUN_BICIMI = { day: 'numeric', month: 'long', weekday: 'long' };
 
@@ -59,9 +61,8 @@ function idmanYaz(islem) {
   const { rutbe, puan } = ilerleme(veri.kayitlar, bugun());
   if (rutbe > eski) {
     const { ad } = RUTBELER[rutbe];
-    const renkler = Object.values(RENKLER);
     $('kutlama-rozet').innerHTML = rozet(ad) + Array.from({ length: 16 }, (_, i) =>
-      `<i style="--aci:${i * 22.5}deg;--renk:${renkler[i % renkler.length]}"></i>`).join('');
+      `<i style="--aci:${i * 22.5}deg;--renk:${i % 2 ? '#111' : '#ffd400'}"></i>`).join('');
     $('kutlama-metin').textContent = t('rutbe_metin', { puan, rutbe: t(ad) });
     $('kutlama').showModal();
   }
@@ -69,12 +70,13 @@ function idmanYaz(islem) {
 }
 
 /** evet verilmezse yalnızca "Tamam" düğmeli uyarı olur. */
-function sor({ baslik, metin, evet }) {
+function sor({ baslik, metin, evet, tehlike = false }) {
   const d = $('soru');
   $('soru-baslik').textContent = baslik;
   $('soru-metin').textContent = metin;
   $('soru-hayir').hidden = !evet;
   $('soru-evet').textContent = evet ?? t('tamam');
+  $('soru-evet').classList.toggle('tehlike', tehlike);
   d.returnValue = '';
   d.showModal();
   return new Promise((coz) => {
@@ -97,14 +99,13 @@ const anahtardan = (gun) => {
 /** agirlik verilirse hareketler tek tek, son ağırlıklarıyla yazılır. */
 const sablonKarti = (s, ek = '', agirlik) => `
   <button type="button" class="sablon" data-id="${esc(s.id)}" style="--renk:${s.renk}" ${ek}>
-    <i>${ikon('idman')}</i>
-    <span><b>${esc(s.ad)}</b>${
+    <b>${esc(s.ad)}</b>${
       agirlik && s.hareketler.length
         ? s.hareketler.map((h) => {
           const kg = agirlik.bul(h.ad);
           return `<span class="satir">${esc(h.ad)}${kg === undefined ? '' : `<em>${t('son_agirlik', { n: sayiYaz(kg) })}</em>`}</span>`;
         }).join('')
-        : `<small>${esc(s.hareketler.map((h) => h.ad).join(', ')) || t('hareket_eklenmedi')}</small>`}</span>
+        : `<small>${esc(s.hareketler.map((h) => h.ad).join(', ')) || t('hareket_eklenmedi')}</small>`}
   </button>`;
 
 /* Dil */
@@ -144,31 +145,27 @@ function ciz() {
 
 function cizOzet() {
   const son = sonKayit(veri.kayitlar, bugun());
-  const isim = veri.isim.trim();
   const durum = ilerleme(veri.kayitlar, bugun());
   const { ad: rutbe } = RUTBELER[durum.rutbe];
-  const ozet = $('ozet');
-  ozet.classList.toggle('dolu', !!son);
-  ozet.style.setProperty('--renk', son ? son.renk : 'var(--kart)');
-  ozet.innerHTML = `${isim ? `<span>${esc(t('merhaba', { isim }))}</span>` : ''}<strong>${
-    son ? esc(t('son_idman', { zaman: gunMetni(gunFarki(son.gun, bugun())), ad: son.ad })) : t('idman_yok')}</strong>
+  $('ozet').innerHTML = `${bugunBlogu()}
+    <p class="son">${son ? esc(t('son_idman', { zaman: gunMetni(gunFarki(son.gun, bugun())), ad: son.ad })) : t('idman_yok')}</p>
     <dl class="durum">${[
       ['rutbe', rozet(rutbe) + t(rutbe)], ['puan', durum.puan],
-      ['seri', `🔥 ${t('seri_hafta', { n: durum.seri })}`], ['bu_hafta', `${durum.buHafta}/${durum.hedef}`],
-    ].map(([ad, deger]) => `<div><dt>${t(ad)}</dt><dd>${deger}</dd></div>`).join('')}</dl>${oneriSatiri(son)}`;
+      ['seri', t('seri_hafta', { n: durum.seri })], ['bu_hafta', `${durum.buHafta}/${durum.hedef}`],
+    ].map(([ad, deger]) => `<div><dt>${t(ad)}</dt><dd>${deger}</dd></div>`).join('')}</dl>`;
 }
 
-function oneriSatiri(son) {
+/** Bugünün idmanı, dev yazıyla: tamam, planlanan veya sıradaki. */
+function bugunBlogu() {
   const k = veri.kayitlar[bugun()];
-  if (k?.durum === 'tamamlandi') return `<p class="oneri">${t('bugun_tamam')}</p>`;
-  const sablon = siradaki(veri.sablonlar, veri.kayitlar, bugun());
+  const yazi = (metin) => `class="dev" style="--harf:${enUzun(metin)}"`;
+  if (k?.durum === 'tamamlandi') return `<p ${yazi(t('bugun_tamam'))}>${t('bugun_tamam')}</p>`;
   const plan = k?.durum === 'planlandi';
-  if (!plan && !sablon) return '';
-  const metin = plan ? t('bugun_plan', { ad: k.ad })
-    : son ? basHarfBuyuk(t('oneri_dun', { zaman: gunMetni(gunFarki(son.gun, bugun())), ad: son.ad, sira: siraMetni(sablon.ad) }))
-      : t('oneri_ilk', { ad: sablon.ad });
-  return `<button type="button" class="oneri" id="oneri" ${plan ? '' : `data-id="${esc(sablon.id)}" aria-label="${esc(`${metin}. ${t('ekle')}`)}"`}
-    ><span>${esc(metin)}</span>${ikon(plan ? 'sag' : 'arti')}</button>`;
+  const sablon = siradaki(veri.sablonlar, veri.kayitlar, bugun());
+  if (!plan && !sablon) return `<p ${yazi(t('idman_yap'))}>${t('idman_yap')}</p>`;
+  const metin = t('bugun_idman', { ad: plan ? k.ad : sablon.ad });
+  return `<button type="button" id="oneri" ${yazi(metin)} ${plan ? '' : `data-id="${esc(sablon.id)}" aria-label="${esc(`${metin}. ${t('ekle')}`)}"`}
+    ><span>${esc(metin)}</span><i>${ikon(plan ? 'sag' : 'arti')}</i></button>`;
 }
 
 $('ozet').addEventListener('click', (e) => {
@@ -275,7 +272,7 @@ function cizGun(degistiriliyor) {
         : `<p class="soluk">${t('hareket_yok')}</p>`}
       <div class="ikili">
         <button type="button" class="dugme tehlike" data-is="sil">${ikon('sil')}${t('sil')}</button>
-        <button type="button" class="dugme ana" data-is="degistir">${t('degistir')}</button>
+        <button type="button" class="dugme" data-is="degistir">${t('degistir')}</button>
       </div>`;
   } else if (veri.sablonlar.length) {
     ic.innerHTML = `
@@ -340,7 +337,7 @@ $('gun-icerik').addEventListener('click', async (e) => {
       ic.querySelector(`[data-durum="${d.dataset.durum}"]`).focus();
     }
   } else if (d.dataset.is === 'sil') {
-    if (await sor({ baslik: t('kayit_sil'), metin: t('kayit_sil_metin'), evet: t('sil') })
+    if (await sor({ baslik: t('kayit_sil'), metin: t('kayit_sil_metin'), evet: t('sil'), tehlike: true })
       && degistir((v) => { delete v.kayitlar[seciliGun]; })) {
       panel.close();
       bildir(t('kayit_silindi'));
@@ -401,7 +398,7 @@ function cizHareketler() {
 
 async function duzenleyiciVazgec() {
   if (JSON.stringify(taslak) === taslakIlk
-    || await sor({ baslik: t('cikis'), metin: t('cikis_metin'), evet: t('cik') })) {
+    || await sor({ baslik: t('cikis'), metin: t('cikis_metin'), evet: t('cik'), tehlike: true })) {
     $('duzenleyici').close();
   }
 }
@@ -472,7 +469,7 @@ $('duzen-form').addEventListener('submit', (e) => {
   }
 });
 $('sablon-sil').addEventListener('click', async () => {
-  if (await sor({ baslik: t('idman_sil_soru'), metin: t('idman_sil_metin'), evet: t('sil') })
+  if (await sor({ baslik: t('idman_sil_soru'), metin: t('idman_sil_metin'), evet: t('sil'), tehlike: true })
     && degistir((v) => { v.sablonlar = v.sablonlar.filter((s) => s.id !== taslak.id); })) {
     $('duzenleyici').close();
     bildir(t('idman_silindi'));
@@ -496,9 +493,12 @@ function cizProfil() {
     : isim ? esc([...isim][0].toLocaleUpperCase(dil)) : ikon('profil');
   $('foto-degis').textContent = t(veri.foto ? 'foto_sil' : 'foto_sec');
   $('profil-isim').textContent = isim;
-  $('profil-ozet').textContent = t('toplam_ozet', {
-    rutbe: t(RUTBELER[durum.rutbe].ad), puan: durum.puan, n: Object.keys(durum.gunluk).length,
-  });
+  $('profil-isim').style.setProperty('--harf', enUzun(isim));
+  const { ad: rutbe } = RUTBELER[durum.rutbe];
+  $('profil-ozet').innerHTML = `
+    <div class="buyuk"><dt>${t('puan')}</dt><dd>${durum.puan}</dd></div>
+    <div><dt>${t('ay_sayi')}</dt><dd>${Object.keys(durum.gunluk).length}</dd></div>
+    <div><dt>${t('rutbe')}</dt><dd>${rozet(rutbe)}${t(rutbe)}</dd></div>`;
   $('ay-sayi').textContent = ay.sayi;
   $('ay-puan').textContent = ay.puan;
   $('ay-en-cok').textContent = ay.enCok ?? '–';
@@ -522,12 +522,12 @@ function cizKilo() {
   const vki = veri.boy && son / (veri.boy / 100) ** 2;
   const noktalar = grafikHepsi ? tumu : tumu.filter(([g]) => gunFarki(g, bugun()) < 30);
   $('kilo-icerik').innerHTML = `
-    <dl class="kilo-ust">
-      <div><dt>${t('guncel_kilo')}</dt><dd>${t('kg', { n: sayiYaz(son) })}</dd></div>
+    <dl class="rakamlar">
+      <div class="buyuk"><dt>${t('guncel_kilo')}</dt><dd>${t('kg', { n: sayiYaz(son) })}</dd></div>
       ${vki ? `<div><dt>${t('vki')}</dt><dd>${sayiYaz(Math.round(vki * 10) / 10)}</dd></div>` : ''}
     </dl>
     <div class="secenek">${[['son_30', false], ['tumu', true]].map(([ad, hepsi]) =>
-      `<button type="button" class="dugme" data-hepsi="${hepsi}" aria-pressed="${grafikHepsi === hepsi}">${t(ad)}</button>`).join('')}</div>
+      `<button type="button" data-hepsi="${hepsi}" aria-pressed="${grafikHepsi === hepsi}">${t(ad)}</button>`).join('')}</div>
     ${noktalar.length > 1 ? kiloGrafigi(noktalar) : `<p class="soluk">${t('kilo_tek')}</p>`}`;
 }
 
@@ -535,7 +535,7 @@ function kiloGrafigi(noktalar) {
   const kilolar = noktalar.map(([, kg]) => kg);
   const [az, cok] = [Math.min(...kilolar), Math.max(...kilolar)];
   const [ilkGun, sonGun] = [noktalar[0][0], noktalar.at(-1)[0]];
-  const x = (gun) => 44 + (gunFarki(ilkGun, gun) / gunFarki(ilkGun, sonGun)) * 268;
+  const x = (gun) => 44 + (gunFarki(ilkGun, gun) / gunFarki(ilkGun, sonGun)) * 260;
   const y = (kg) => (az === cok ? 70 : 14 + ((cok - kg) / (cok - az)) * 112);
   const yerler = noktalar.map(([gun, kg]) => [x(gun).toFixed(1), y(kg).toFixed(1)]);
   const tarih = (gun) => esc(tarihYaz(anahtardan(gun), { day: 'numeric', month: 'short', year: grafikHepsi ? '2-digit' : undefined }));
@@ -543,7 +543,7 @@ function kiloGrafigi(noktalar) {
   return `<svg class="grafik" viewBox="0 0 320 156" role="img" aria-label="${etiket}">
     ${[...new Set([cok, az])].map((kg) => `<line x1="44" x2="312" y1="${y(kg)}" y2="${y(kg)}"/><text x="36" y="${y(kg) + 4}" text-anchor="end">${sayiYaz(kg)}</text>`).join('')}
     <polyline points="${yerler.map((n) => n.join()).join(' ')}"/>
-    ${(yerler.length > 31 ? yerler.slice(-1) : yerler).map(([cx, cy]) => `<circle cx="${cx}" cy="${cy}" r="3.5"/>`).join('')}
+    <circle cx="${yerler.at(-1)[0]}" cy="${yerler.at(-1)[1]}" r="6"/>
     <text x="44" y="150">${tarih(ilkGun)}</text><text x="312" y="150" text-anchor="end">${tarih(sonGun)}</text>
   </svg>`;
 }
@@ -625,8 +625,8 @@ $('dil').addEventListener('change', (e) => {
   ciz();
 });
 $('hepsini-sil').addEventListener('click', async () => {
-  if (await sor({ baslik: t('hepsini_sil_soru'), metin: t('hepsini_sil_metin'), evet: t('devam_sil') })
-    && await sor({ baslik: t('emin_misin'), metin: t('emin_metin'), evet: t('evet_sil') })) {
+  if (await sor({ baslik: t('hepsini_sil_soru'), metin: t('hepsini_sil_metin'), evet: t('devam_sil'), tehlike: true })
+    && await sor({ baslik: t('emin_misin'), metin: t('emin_metin'), evet: t('evet_sil'), tehlike: true })) {
     hepsiniSil();
     location.reload();
   }
@@ -677,7 +677,7 @@ $('yedek-dosya').addEventListener('change', async (e) => {
 const ORNEK_SIRALAMA = [['Mert', 'elmas', 3240], ['Elif', 'platin', 2180], ['Can', 'platin', 1765], ['Zeynep', 'altin', 920], ['Emre', 'gumus', 455]];
 for (const liste of document.querySelectorAll('.siralama')) {
   liste.innerHTML = ORNEK_SIRALAMA.map(([ad, rutbe, puan], i) =>
-    `<li><span>${i + 1}</span><span class="harf" style="--renk:${Object.values(RENKLER)[i]}">${ad[0]}</span><b>${ad}</b>${rozet(rutbe)}<span>${puan}</span></li>`).join('');
+    `<li><span>${i + 1}</span><span class="harf">${ad[0]}</span><b>${ad}</b>${rozet(rutbe)}<span>${puan}</span></li>`).join('');
 }
 
 /* Tanıtım ve ilk ayarlar */
@@ -697,11 +697,12 @@ function cizTanitimAlti() {
 function tanitimAc() {
   sayfalar.innerHTML = Array.from({ length: TANITIM_SAYFASI }, (_, i) => `
     <section>
-      <div class="telefon"><img src="img/tanitim-${dil}-${i + 1}.webp" width="585" height="1050" alt=""></div>
       <h2>${t(`tanitim_${i + 1}`)}</h2>
       <p>${t(`tanitim_${i + 1}_metin`)}</p>
+      <div class="parca"><img src="img/tanitim-${dil}-${i + 1}.webp" alt=""></div>
     </section>`).join('');
   $('tanitim').showModal();
+  $('tanitim').focus(); // yoksa odak "Atla" düğmesine gider
   sayfalar.scrollLeft = 0;
   cizTanitimAlti();
   return new Promise((coz) => {

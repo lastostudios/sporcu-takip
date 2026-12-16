@@ -5,10 +5,10 @@ A simple workout tracker that works offline. Mark what you trained on a calendar
 **Live demo:** https://lastostudios.github.io/sporcu-takip/
 
 <p>
-  <img src="docs/img/tanitim-en-1.webp" width="200" alt="Workouts screen with exercises and their last weights">
-  <img src="docs/img/tanitim-en-2.webp" width="200" alt="Day panel with a weight box for each exercise">
+  <img src="docs/img/tanitim-en-1.webp" width="200" alt="A workout with its exercises and last weights">
+  <img src="docs/img/tanitim-en-2.webp" width="200" alt="Calendar with completed and planned days">
   <img src="docs/img/tanitim-en-3.webp" width="200" alt="A planned workout with I went and I didn't go buttons">
-  <img src="docs/img/tanitim-en-4.webp" width="200" alt="Rank up celebration">
+  <img src="docs/img/tanitim-en-4.webp" width="200" alt="Today's workout, rank, points and streak">
 </p>
 
 ## Features
@@ -60,7 +60,7 @@ Everything you enter is stored only in your browser (localStorage). See the [pri
 
 ## License
 
-[MIT](LICENSE). Font: Barlow (SIL OFL, `docs/fonts/OFL.txt`). Icons: Lucide (ISC).
+[MIT](LICENSE). Fonts: Anton and Archivo (SIL OFL, see `docs/fonts/`). Icons: Lucide (ISC).
 
 ---
 

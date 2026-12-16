@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import test from 'node:test';
-import { dilSec, gunMetni, METINLER, siraMetni } from '../docs/js/dil.js';
+import { dilSec, gunMetni, METINLER } from '../docs/js/dil.js';
 import {
   agirliklar, ayBilgisi, ayOzeti, bekleyenler, bosVeri, dogrula, gunAnahtari, gunFarki, haftaBasi, ilerleme,
   kayitOlustur, oku, sayiOku, siradaki, sonKayit, yaz,
@@ -150,18 +150,12 @@ test('iki dilde aynı metinler var', () => {
   for (const k of Object.keys(METINLER.tr)) assert.deepEqual(yerler(METINLER.en[k]), yerler(METINLER.tr[k]), k);
 });
 
-test('bulunma eki', () => {
-  dilSec('tr');
-  assert.deepEqual(['Göğüs', 'Sırt', 'Bacak', 'Kol', 'Omuz', 'Push 2'].map(siraMetni),
-    [' Göğüs’te', ' Sırt’ta', ' Bacak’ta', ' Kol’da', ' Omuz’da', ': Push 2']);
-});
-
 // Listede unutulan dosya internetsiz açılmaz; listede olup diskte olmayan dosya güncellemeyi tümden durdurur.
 test('service worker bütün dosyaları önbelleğe alır', () => {
   const liste = readFileSync('docs/sw.js', 'utf8').match(/const DOSYALAR = (\[[\s\S]*?\n\]);/)[1];
   const dosyalar = new Function(`return ${liste}`)();
   const diskte = readdirSync('docs', { recursive: true, withFileTypes: true }).filter((d) => d.isFile())
     .map((d) => `${d.parentPath}/${d.name}`.replaceAll('\\', '/').slice('docs/'.length))
-    .filter((d) => !['sw.js', '.nojekyll', 'index.html', 'fonts/OFL.txt'].includes(d));
+    .filter((d) => !['sw.js', '.nojekyll', 'index.html', 'fonts/OFL-Anton.txt', 'fonts/OFL-Archivo.txt'].includes(d));
   assert.deepEqual(dosyalar.filter((d) => d !== './').sort(), diskte.sort());
 });
