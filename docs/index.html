@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Sporcu Takip</title>
+  <meta name="description" content="Hangi gün hangi idmanı yaptığını unutma.">
+  <meta name="theme-color" content="#111827">
+  <meta name="color-scheme" content="dark">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Sporcu Takip">
+  <meta name="format-detection" content="telephone=no">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <!-- İkonlar: Lucide (ISC lisansı) -->
+  <svg hidden>
+    <symbol id="i-takvim" viewBox="0 0 24 24"><path d="M8 2v4M16 2v4M3 10h18"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="m9 16 2 2 4-4"/></symbol>
+    <symbol id="i-idman" viewBox="0 0 24 24"><path d="M6 5v14M18 5v14M3 9v6M21 9v6M6 12h12"/></symbol>
+    <symbol id="i-profil" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+    <symbol id="i-sol" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+    <symbol id="i-sag" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+    <symbol id="i-yukari" viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></symbol>
+    <symbol id="i-asagi" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-kapat" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+    <symbol id="i-arti" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+    <symbol id="i-sil" viewBox="0 0 24 24"><path d="M3 6h18M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M10 11v6M14 11v6"/></symbol>
+    <symbol id="i-indir" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M3 17v2a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-2"/></symbol>
+    <symbol id="i-yukle" viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5M3 17v2a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-2"/></symbol>
+  </svg>
+
+  <main>
+    <section id="ekran-takvim">
+      <h1 class="gizli">Takvim</h1>
+      <div id="ozet" class="ozet"></div>
+      <div class="ay-baslik">
+        <button type="button" class="ikon-dugme" id="onceki-ay" aria-label="Önceki ay"><svg aria-hidden="true"><use href="#i-sol"/></svg></button>
+        <h2 id="ay-adi" aria-live="polite"></h2>
+        <button type="button" class="ikon-dugme" id="sonraki-ay" aria-label="Sonraki ay"><svg aria-hidden="true"><use href="#i-sag"/></svg></button>
+      </div>
+      <div class="hafta" aria-hidden="true"><span>Pzt</span><span>Sal</span><span>Çar</span><span>Per</span><span>Cum</span><span>Cmt</span><span>Paz</span></div>
+      <div id="gunler" class="gunler"></div>
+    </section>
+
+    <section id="ekran-idmanlar" hidden>
+      <h1>İdmanlarım</h1>
+      <div id="sablonlar" class="liste"></div>
+      <button type="button" class="dugme ana" id="yeni-idman"><svg aria-hidden="true"><use href="#i-arti"/></svg>Yeni idman</button>
+    </section>
+
+    <section id="ekran-profil" hidden>
+      <h1>Profil</h1>
+      <label class="alan">İsim
+        <input id="isim" maxlength="30" autocomplete="given-name" enterkeyhint="done">
+      </label>
+      <dl class="sayilar">
+        <div><dt>Toplam idman</dt><dd id="toplam"></dd></div>
+        <div><dt>Bu ay</dt><dd id="bu-ay"></dd></div>
+      </dl>
+      <h2>Yedekleme</h2>
+      <p class="soluk">Verilerin yalnızca bu telefonda durur. Telefon verileri silebilir; ara sıra yedek al.</p>
+      <div class="liste">
+        <button type="button" class="dugme" id="yedek-indir"><svg aria-hidden="true"><use href="#i-indir"/></svg>Yedeği indir</button>
+        <button type="button" class="dugme" id="yedek-yukle"><svg aria-hidden="true"><use href="#i-yukle"/></svg>Yedeği yükle</button>
+      </div>
+      <input type="file" id="yedek-dosya" accept=".json,application/json" hidden>
+    </section>
+  </main>
+
+  <nav aria-label="Ana menü">
+    <button type="button" data-ekran="takvim"><svg aria-hidden="true"><use href="#i-takvim"/></svg>Takvim</button>
+    <button type="button" data-ekran="idmanlar"><svg aria-hidden="true"><use href="#i-idman"/></svg>İdmanlarım</button>
+    <button type="button" data-ekran="profil"><svg aria-hidden="true"><use href="#i-profil"/></svg>Profil</button>
+  </nav>
+
+  <dialog id="gun-paneli" class="panel" aria-labelledby="gun-baslik">
+    <div class="panel-ic">
+      <header>
+        <h2 id="gun-baslik"></h2>
+        <button type="button" class="ikon-dugme" id="gun-kapat" aria-label="Kapat"><svg aria-hidden="true"><use href="#i-kapat"/></svg></button>
+      </header>
+      <div id="gun-icerik"></div>
+    </div>
+  </dialog>
+
+  <dialog id="duzenleyici" aria-labelledby="duzen-baslik">
+    <form id="duzen-form" novalidate>
+      <header>
+        <button type="button" class="dugme sade" id="duzen-iptal">İptal</button>
+        <h2 id="duzen-baslik"></h2>
+        <button type="submit" class="dugme ana">Kaydet</button>
+      </header>
+      <div class="duzen-govde">
+        <label class="alan">İdman adı
+          <input id="sablon-ad" maxlength="24" placeholder="örn. Bacak" aria-describedby="ad-hata" autocomplete="off">
+        </label>
+        <p id="ad-hata" class="hata" role="alert"></p>
+        <fieldset>
+          <legend>Renk</legend>
+          <div id="renkler" class="renkler"></div>
+        </fieldset>
+        <h3>Hareketler</h3>
+        <ol id="hareketler" class="hareketler"></ol>
+        <p id="hareket-hata" class="hata" role="alert"></p>
+        <button type="button" class="dugme" id="hareket-ekle"><svg aria-hidden="true"><use href="#i-arti"/></svg>Hareket ekle</button>
+        <button type="button" class="dugme tehlike" id="sablon-sil"><svg aria-hidden="true"><use href="#i-sil"/></svg>İdmanı sil</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="soru" aria-labelledby="soru-baslik" aria-describedby="soru-metin">
+    <form method="dialog">
+      <h2 id="soru-baslik"></h2>
+      <p id="soru-metin"></p>
+      <div class="ikili">
+        <button class="dugme" id="soru-hayir" value="">Vazgeç</button>
+        <button class="dugme ana" id="soru-evet" value="evet"></button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="bildirim" role="status"></div>
+</body>
+</html>
