@@ -638,6 +638,14 @@ $('yedek-dosya').addEventListener('change', async (e) => {
   }
 });
 
+/* Yakında gelecekler: örnek liste, gerçek kişi veya veri yok */
+
+const ORNEK_SIRALAMA = [['Mert', 'elmas', 3240], ['Elif', 'platin', 2180], ['Can', 'platin', 1765], ['Zeynep', 'altin', 920], ['Emre', 'gumus', 455]];
+for (const liste of document.querySelectorAll('.siralama')) {
+  liste.innerHTML = ORNEK_SIRALAMA.map(([ad, rutbe, puan], i) =>
+    `<li><span>${i + 1}</span><span class="harf" style="--renk:${Object.values(RENKLER)[i]}">${ad[0]}</span><b>${ad}</b>${rozet(rutbe)}<span>${puan}</span></li>`).join('');
+}
+
 /* Tanıtım ve ilk ayarlar */
 
 const TANITIM_SAYFASI = 4;

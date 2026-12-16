@@ -24,6 +24,7 @@
     <symbol id="i-takvim" viewBox="0 0 24 24"><path d="M8 2v4M16 2v4M3 10h18"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="m9 16 2 2 4-4"/></symbol>
     <symbol id="i-idman" viewBox="0 0 24 24"><path d="M6 5v14M18 5v14M3 9v6M21 9v6M6 12h12"/></symbol>
     <symbol id="i-profil" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+    <symbol id="i-arkadaslar" viewBox="0 0 24 24"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v2M16 3.1a4 4 0 0 1 0 7.8M22 21v-2a4 4 0 0 0-3-3.9"/></symbol>
     <symbol id="i-sol" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
     <symbol id="i-sag" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
     <symbol id="i-yukari" viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></symbol>
@@ -56,6 +57,14 @@
       <button type="button" class="dugme ana" id="yeni-idman"><svg aria-hidden="true"><use href="#i-arti"/></svg><span data-t="yeni_idman"></span></button>
     </section>
 
+    <section id="ekran-arkadaslar" hidden>
+      <h1 data-t="arkadaslar"></h1>
+      <div class="yakinda">
+        <ol class="siralama" inert aria-hidden="true"></ol>
+        <div class="perde"><p><strong data-t="yakinda"></strong><span data-t="yakinda_metin"></span></p></div>
+      </div>
+    </section>
+
     <section id="ekran-profil" hidden>
       <h1 data-t="profil"></h1>
       <div class="kimlik">
@@ -83,6 +92,14 @@
         <button type="button" class="dugme" id="kilo-ekle"><svg aria-hidden="true"><use href="#i-arti"/></svg><span data-t="kilo_ekle"></span></button>
       </div>
 
+      <div class="kart">
+        <h2 data-t="global_siralama"></h2>
+        <div class="yakinda">
+          <ol class="siralama" inert aria-hidden="true"></ol>
+          <div class="perde"><p><strong data-t="yakinda"></strong><span data-t="yakinda_metin"></span></p></div>
+        </div>
+      </div>
+
       <h2 class="bolum" data-t="ayarlar"></h2>
       <label class="alan"><span data-t="isim"></span>
         <input id="isim" maxlength="30" autocomplete="given-name" enterkeyhint="done">
@@ -102,6 +119,7 @@
   <nav data-t-etiket="ana_menu">
     <button type="button" data-ekran="takvim"><svg aria-hidden="true"><use href="#i-takvim"/></svg><span data-t="takvim"></span></button>
     <button type="button" data-ekran="idmanlar"><svg aria-hidden="true"><use href="#i-idman"/></svg><span data-t="idmanlarim"></span></button>
+    <button type="button" data-ekran="arkadaslar"><svg aria-hidden="true"><use href="#i-arkadaslar"/></svg><span data-t="arkadaslar"></span></button>
     <button type="button" data-ekran="profil"><svg aria-hidden="true"><use href="#i-profil"/></svg><span data-t="profil"></span></button>
   </nav>
 

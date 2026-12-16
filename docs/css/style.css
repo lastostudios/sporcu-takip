@@ -178,6 +178,16 @@ input:not([type]), select {
 .sayilar dd { margin: 0; font: 600 3rem/1.1 var(--dar); font-variant-numeric: tabular-nums; }
 #ekran-profil > .soluk, #kilo-icerik > .soluk { margin: 8px 0 16px; }
 
+/* Yakında gelecekler */
+.yakinda { position: relative; margin-top: 12px; border-radius: var(--kose); overflow: hidden; }
+.siralama { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.siralama li { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 8px 14px; border-radius: 12px; background: var(--kart-ust); }
+.siralama b { flex: 1; }
+.siralama .harf { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--renk); color: var(--ana-ustu); font: 600 1.25rem/1 var(--dar); }
+.perde { position: absolute; inset: 0; display: grid; place-items: center; padding: 16px; background: rgb(0 0 0 / .1); }
+.perde p { display: grid; gap: 4px; max-width: 280px; margin: 0; padding: 16px 20px; border-radius: var(--kose); background: var(--zemin); text-align: center; }
+.perde strong { font: 600 1.625rem/1.15 var(--dar); color: var(--ana); }
+
 /* Paneller */
 dialog { border: 0; padding: 0; color: var(--yazi); background: var(--kart); }
 dialog:focus-visible { outline: none; }
