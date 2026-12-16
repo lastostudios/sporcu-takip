@@ -33,84 +33,115 @@
     <symbol id="i-sil" viewBox="0 0 24 24"><path d="M3 6h18M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M10 11v6M14 11v6"/></symbol>
     <symbol id="i-indir" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M3 17v2a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-2"/></symbol>
     <symbol id="i-yukle" viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5M3 17v2a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-2"/></symbol>
+    <symbol id="i-oynat" viewBox="0 0 24 24"><path d="m6 3 14 9-14 9z"/></symbol>
   </svg>
 
   <main>
     <section id="ekran-takvim">
-      <h1 class="gizli">Takvim</h1>
+      <h1 class="gizli" data-t="takvim"></h1>
       <div id="ozet" class="ozet"></div>
       <div class="ay-baslik">
-        <button type="button" class="ikon-dugme" id="onceki-ay" aria-label="Önceki ay"><svg aria-hidden="true"><use href="#i-sol"/></svg></button>
+        <button type="button" class="ikon-dugme" id="onceki-ay" data-t-etiket="onceki_ay"><svg aria-hidden="true"><use href="#i-sol"/></svg></button>
         <h2 id="ay-adi" aria-live="polite"></h2>
-        <button type="button" class="ikon-dugme" id="sonraki-ay" aria-label="Sonraki ay"><svg aria-hidden="true"><use href="#i-sag"/></svg></button>
+        <button type="button" class="ikon-dugme" id="sonraki-ay" data-t-etiket="sonraki_ay"><svg aria-hidden="true"><use href="#i-sag"/></svg></button>
       </div>
-      <div class="hafta" aria-hidden="true"><span>Pzt</span><span>Sal</span><span>Çar</span><span>Per</span><span>Cum</span><span>Cmt</span><span>Paz</span></div>
+      <div id="hafta" class="hafta" aria-hidden="true"></div>
       <div id="gunler" class="gunler"></div>
     </section>
 
     <section id="ekran-idmanlar" hidden>
-      <h1>İdmanlarım</h1>
+      <h1 data-t="idmanlarim"></h1>
       <div id="sablonlar" class="liste"></div>
-      <button type="button" class="dugme ana" id="yeni-idman"><svg aria-hidden="true"><use href="#i-arti"/></svg>Yeni idman</button>
+      <button type="button" class="dugme ana" id="yeni-idman"><svg aria-hidden="true"><use href="#i-arti"/></svg><span data-t="yeni_idman"></span></button>
     </section>
 
     <section id="ekran-profil" hidden>
-      <h1>Profil</h1>
-      <label class="alan">İsim
+      <h1 data-t="profil"></h1>
+      <label class="alan"><span data-t="isim"></span>
         <input id="isim" maxlength="30" autocomplete="given-name" enterkeyhint="done">
       </label>
       <dl class="sayilar">
-        <div><dt>Toplam idman</dt><dd id="toplam"></dd></div>
-        <div><dt>Bu ay</dt><dd id="bu-ay"></dd></div>
+        <div><dt data-t="ay_sayi"></dt><dd id="toplam"></dd></div>
+        <div><dt data-t="ay_ozeti"></dt><dd id="bu-ay"></dd></div>
       </dl>
-      <h2>Yedekleme</h2>
-      <p class="soluk">Verilerin yalnızca bu telefonda durur. Telefon verileri silebilir; ara sıra yedek al.</p>
+      <h2 data-t="yedekleme"></h2>
+      <p class="soluk" data-t="yedek_metin"></p>
       <div class="liste">
-        <button type="button" class="dugme" id="yedek-indir"><svg aria-hidden="true"><use href="#i-indir"/></svg>Yedeği indir</button>
-        <button type="button" class="dugme" id="yedek-yukle"><svg aria-hidden="true"><use href="#i-yukle"/></svg>Yedeği yükle</button>
+        <button type="button" class="dugme" id="yedek-indir"><svg aria-hidden="true"><use href="#i-indir"/></svg><span data-t="yedek_indir"></span></button>
+        <button type="button" class="dugme" id="yedek-yukle"><svg aria-hidden="true"><use href="#i-yukle"/></svg><span data-t="yedek_yukle"></span></button>
       </div>
+      <button type="button" class="dugme" id="tanitim-tekrar"><svg aria-hidden="true"><use href="#i-oynat"/></svg><span data-t="tanitim_tekrar"></span></button>
       <input type="file" id="yedek-dosya" accept=".json,application/json" hidden>
     </section>
   </main>
 
-  <nav aria-label="Ana menü">
-    <button type="button" data-ekran="takvim"><svg aria-hidden="true"><use href="#i-takvim"/></svg>Takvim</button>
-    <button type="button" data-ekran="idmanlar"><svg aria-hidden="true"><use href="#i-idman"/></svg>İdmanlarım</button>
-    <button type="button" data-ekran="profil"><svg aria-hidden="true"><use href="#i-profil"/></svg>Profil</button>
+  <nav data-t-etiket="ana_menu">
+    <button type="button" data-ekran="takvim"><svg aria-hidden="true"><use href="#i-takvim"/></svg><span data-t="takvim"></span></button>
+    <button type="button" data-ekran="idmanlar"><svg aria-hidden="true"><use href="#i-idman"/></svg><span data-t="idmanlarim"></span></button>
+    <button type="button" data-ekran="profil"><svg aria-hidden="true"><use href="#i-profil"/></svg><span data-t="profil"></span></button>
   </nav>
 
   <dialog id="gun-paneli" class="panel" aria-labelledby="gun-baslik">
     <div class="panel-ic">
       <header>
         <h2 id="gun-baslik"></h2>
-        <button type="button" class="ikon-dugme" id="gun-kapat" aria-label="Kapat"><svg aria-hidden="true"><use href="#i-kapat"/></svg></button>
+        <button type="button" class="ikon-dugme" id="gun-kapat" data-t-etiket="kapat"><svg aria-hidden="true"><use href="#i-kapat"/></svg></button>
       </header>
       <div id="gun-icerik"></div>
     </div>
   </dialog>
 
-  <dialog id="duzenleyici" aria-labelledby="duzen-baslik">
+  <dialog id="duzenleyici" class="tam" aria-labelledby="duzen-baslik">
     <form id="duzen-form" novalidate>
       <header>
-        <button type="button" class="dugme sade" id="duzen-iptal">İptal</button>
+        <button type="button" class="dugme sade" id="duzen-iptal" data-t="iptal"></button>
         <h2 id="duzen-baslik"></h2>
-        <button type="submit" class="dugme ana">Kaydet</button>
+        <button type="submit" class="dugme ana" data-t="kaydet"></button>
       </header>
       <div class="duzen-govde">
-        <label class="alan">İdman adı
-          <input id="sablon-ad" maxlength="24" placeholder="örn. Bacak" aria-describedby="ad-hata" autocomplete="off">
+        <label class="alan"><span data-t="idman_adi"></span>
+          <input id="sablon-ad" maxlength="24" data-t-ornek="idman_adi_ornek" aria-describedby="ad-hata" autocomplete="off">
         </label>
         <p id="ad-hata" class="hata" role="alert"></p>
         <fieldset>
-          <legend>Renk</legend>
+          <legend data-t="renk"></legend>
           <div id="renkler" class="renkler"></div>
         </fieldset>
-        <h3>Hareketler</h3>
+        <h3 data-t="hareketler"></h3>
         <ol id="hareketler" class="hareketler"></ol>
         <p id="hareket-hata" class="hata" role="alert"></p>
-        <button type="button" class="dugme" id="hareket-ekle"><svg aria-hidden="true"><use href="#i-arti"/></svg>Hareket ekle</button>
-        <button type="button" class="dugme tehlike" id="sablon-sil"><svg aria-hidden="true"><use href="#i-sil"/></svg>İdmanı sil</button>
+        <button type="button" class="dugme" id="hareket-ekle"><svg aria-hidden="true"><use href="#i-arti"/></svg><span data-t="hareket_ekle"></span></button>
+        <button type="button" class="dugme tehlike" id="sablon-sil"><svg aria-hidden="true"><use href="#i-sil"/></svg><span data-t="idman_sil"></span></button>
       </div>
+    </form>
+  </dialog>
+
+  <dialog id="tanitim" class="tam" autofocus data-t-etiket="tanitim">
+    <div class="tanitim-ic">
+      <button type="button" class="dugme sade" id="tanitim-atla" data-t="atla"></button>
+      <div id="tanitim-sayfalar" class="sayfalar" tabindex="0"></div>
+      <div id="tanitim-noktalar" class="noktalar" role="img"></div>
+      <button type="button" class="dugme ana" id="tanitim-ileri"></button>
+    </div>
+  </dialog>
+
+  <dialog id="baslangic" class="tam" aria-labelledby="baslangic-baslik">
+    <form id="baslangic-form" class="baslangic" novalidate>
+      <div>
+        <h1 id="baslangic-baslik" data-t="hosgeldin"></h1>
+        <p class="soluk" data-t="hosgeldin_metin"></p>
+      </div>
+      <label class="alan"><span data-t="isim"></span>
+        <input id="ilk-isim" maxlength="30" autocomplete="given-name" aria-describedby="ilk-isim-hata">
+      </label>
+      <p id="ilk-isim-hata" class="hata" role="alert"></p>
+      <label class="alan"><span data-t="boy_istege"></span>
+        <input id="ilk-boy" maxlength="5" inputmode="decimal" autocomplete="off" aria-describedby="ilk-boy-hata">
+      </label>
+      <p id="ilk-boy-hata" class="hata" role="alert"></p>
+      <label class="kutu"><input type="checkbox" id="ilk-onay" aria-describedby="ilk-onay-hata"><span id="ilk-onay-metin"></span></label>
+      <p id="ilk-onay-hata" class="hata" role="alert"></p>
+      <button type="submit" class="dugme ana" data-t="devam"></button>
     </form>
   </dialog>
 
@@ -119,7 +150,7 @@
       <h2 id="soru-baslik"></h2>
       <p id="soru-metin"></p>
       <div class="ikili">
-        <button class="dugme" id="soru-hayir" value="">Vazgeç</button>
+        <button class="dugme" id="soru-hayir" value="" data-t="vazgec"></button>
         <button class="dugme ana" id="soru-evet" value="evet"></button>
       </div>
     </form>

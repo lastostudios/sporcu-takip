@@ -1,9 +1,11 @@
 // docs/ içinde herhangi bir dosya değişince SURUM'u artır; yoksa telefonlar eski sürümde kalır.
-const SURUM = 1;
+const SURUM = 2;
 const ONEK = 'sporcu-takip-v';
 const ONBELLEK = ONEK + SURUM;
 const DOSYALAR = [
-  './', 'css/style.css', 'js/app.js', 'js/veri.js', 'manifest.json',
+  './', 'css/style.css', 'js/app.js', 'js/dil.js', 'js/veri.js', 'manifest.json',
+  'privacy.html', 'terms.html',
+  ...['tr', 'en'].flatMap((dil) => [1, 2, 3, 4].map((n) => `img/tanitim-${dil}-${n}.webp`)),
   'fonts/barlow-400.woff2', 'fonts/barlow-400-ext.woff2',
   'fonts/barlow-600.woff2', 'fonts/barlow-600-ext.woff2',
   'fonts/barlow-condensed-600.woff2', 'fonts/barlow-condensed-600-ext.woff2',
@@ -30,7 +32,8 @@ self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
   e.respondWith((async () => {
     const c = await caches.open(ONBELLEK);
-    const istek = e.request.mode === 'navigate' ? './' : e.request;
-    return (await c.match(istek)) ?? fetch(e.request);
+    // Adreste ek parametre olabilir; bilinmeyen sayfa isteği uygulamayı açar.
+    const sayfa = e.request.mode === 'navigate' ? await c.match('./') : undefined;
+    return (await c.match(e.request, { ignoreSearch: true })) ?? sayfa ?? fetch(e.request);
   })());
 });

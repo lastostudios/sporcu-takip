@@ -1,43 +1,135 @@
 // Çalıştır: node --test
 import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
 import test from 'node:test';
-import { ayBilgisi, bosVeri, dogrula, gunAnahtari, gunFarki, gunMetni, kayitOlustur, oku, sonKayit, yaz } from '../docs/js/veri.js';
+import { dilSec, gunMetni, METINLER, siraMetni } from '../docs/js/dil.js';
+import {
+  agirliklar, ayBilgisi, ayOzeti, bekleyenler, bosVeri, dogrula, gunAnahtari, gunFarki, haftaBasi, ilerleme,
+  kayitOlustur, oku, sayiOku, siradaki, sonKayit, yaz,
+} from '../docs/js/veri.js';
 
+const BUGUN = '2026-12-16'; // çarşamba
 const sablon = { id: 'a', ad: 'Sırt', renk: '#60a5fa', hareketler: [{ ad: 'Barfiks', not: '4x8' }] };
+const kayit = (ek = {}) => ({ ...kayitOlustur(sablon, BUGUN, BUGUN), ...ek });
+const kayitlar = (gunler, ek) => Object.fromEntries(gunler.map((g) => [g, kayit(ek)]));
 
 test('gün hesapları', () => {
+  dilSec('tr');
   assert.equal(gunAnahtari(new Date(2026, 0, 5, 0, 30)), '2026-01-05');
   assert.equal(gunFarki('2026-02-27', '2026-03-01'), 2);
   assert.deepEqual([0, 1, 2].map(gunMetni), ['bugün', 'dün', '2 gün önce']);
   assert.deepEqual(ayBilgisi(2026, 10), { bosluk: 6, gunSayisi: 30 }); // 1 Kasım 2026 pazar
   assert.deepEqual(ayBilgisi(2028, 1), { bosluk: 1, gunSayisi: 29 });
+  assert.equal(haftaBasi('2026-12-14'), '2026-12-14');
+  assert.equal(haftaBasi('2026-12-20'), '2026-12-14');
+  assert.equal(haftaBasi('2027-01-01'), '2026-12-28');
 });
 
-test('son kayıt gelecekteki günü saymaz', () => {
-  const k = kayitOlustur(sablon);
-  assert.equal(sonKayit({ '2026-12-20': k, '2026-12-10': k, '2026-11-30': k }, '2026-12-16').gun, '2026-12-10');
-  assert.equal(sonKayit({}, '2026-12-16'), undefined);
+test('son kayıt yalnızca tamamlananlara bakar', () => {
+  const k = kayit();
+  assert.equal(sonKayit({
+    '2026-12-20': k, '2026-12-15': kayit({ durum: 'gitmedi' }), '2026-12-14': kayit({ durum: 'planlandi' }), '2026-12-10': k,
+  }, BUGUN).gun, '2026-12-10');
+  assert.equal(sonKayit({}, BUGUN), undefined);
 });
 
 test('kayıt şablondan bağımsızdır', () => {
   const s = structuredClone(sablon);
-  const k = kayitOlustur(s);
+  const k = kayitOlustur(s, BUGUN, BUGUN);
   s.ad = 'X';
   s.hareketler[0].ad = 'Y';
   assert.equal(k.ad, 'Sırt');
   assert.equal(k.hareketler[0].ad, 'Barfiks');
 });
 
+test('kayıt durumu', () => {
+  const durum = ({ durum, planli }) => [durum, planli];
+  assert.deepEqual(durum(kayitOlustur(sablon, '2026-12-15', BUGUN)), ['tamamlandi', false]);
+  assert.deepEqual(durum(kayitOlustur(sablon, BUGUN, BUGUN)), ['tamamlandi', false]);
+  const plan = kayitOlustur(sablon, '2026-12-17', BUGUN);
+  assert.deepEqual(durum(plan), ['planlandi', true]);
+  // Değiştirilen plan plan kalır; gidilmeyen güne girilen idman plansızdır.
+  assert.deepEqual(durum(kayitOlustur(sablon, '2026-12-17', '2026-12-18', plan)), ['planlandi', true]);
+  assert.deepEqual(durum(kayitOlustur(sablon, '2026-12-17', '2026-12-18', { ...plan, durum: 'gitmedi' })), ['tamamlandi', false]);
+});
+
+test('ağırlıklar', () => {
+  const kg = (n) => kayit({ hareketler: [{ ad: 'Barfiks', not: '', kg: n }] });
+  const hepsi = { '2026-12-01': kg(40), '2026-12-08': kg(42.5), '2026-12-10': kayit(), '2026-12-20': { ...kg(90), durum: 'planlandi' } };
+  assert.equal(agirliklar(hepsi).bul(' BARFİKS '), 42.5);
+  assert.equal(agirliklar(hepsi, '2026-12-08').bul('Barfiks'), 40);
+  assert.equal(agirliklar(hepsi).bul('Squat'), undefined);
+  assert.equal(kayitOlustur(sablon, '2026-12-08', BUGUN, hepsi['2026-12-08']).hareketler[0].kg, 42.5);
+  assert.deepEqual(['42,5', '40.', '', 'abc', '-5', '1000', '1e2'].map((s) => sayiOku(s, 0, 999)),
+    [42.5, 40, null, undefined, undefined, undefined, undefined]);
+});
+
+test('puan ve rütbe', () => {
+  assert.deepEqual([ilerleme({}, BUGUN).puan, ilerleme({}, BUGUN).rutbe], [0, 0]);
+  assert.equal(ilerleme({
+    '2026-12-07': kayit(), '2026-12-08': kayit({ planli: true }), '2026-12-09': kayit({ durum: 'gitmedi', planli: true }),
+    '2026-12-10': kayit({ durum: 'planlandi', planli: true }), '2026-12-17': kayit(),
+  }, BUGUN).puan, 25);
+  const ucGun = kayitlar(['2026-12-07', '2026-12-09', '2026-12-13']);
+  assert.equal(ilerleme(ucGun, BUGUN).puan, 60); // 3x10 + 30
+  assert.equal(ilerleme({ ...ucGun, '2026-12-10': kayit() }, BUGUN).puan, 70); // dördüncü gün ikinci seri puanı vermez
+  // 100 puan tam Bronz sınırı
+  const on = kayitlar(['2026-11-02', '2026-11-03', '2026-11-09', '2026-11-10', '2026-11-16', '2026-11-17', '2026-11-23', '2026-11-24', '2026-11-30']);
+  assert.equal(ilerleme(on, BUGUN).rutbe, 0);
+  assert.equal(ilerleme({ ...on, '2026-12-01': kayit() }, BUGUN).rutbe, 1);
+});
+
+test('haftalık seri', () => {
+  const gecen = ['2026-12-07', '2026-12-09', '2026-12-13'];
+  const onceki = ['2026-11-30', '2026-12-01', '2026-12-06'];
+  const seri = (...gunler) => ilerleme(kayitlar(gunler.flat()), BUGUN).seri;
+  assert.equal(seri(), 0);
+  assert.equal(seri(gecen, onceki), 2); // bu hafta boş ama bitmedi
+  assert.equal(seri(gecen, onceki, '2026-12-14', '2026-12-15', '2026-12-16'), 3);
+  assert.equal(seri(onceki), 0); // geçen hafta boş kaldı
+  assert.equal(seri(onceki, gecen.slice(1)), 0);
+});
+
+test('öneri, bekleyen plan ve ay özeti', () => {
+  const b = { ...sablon, id: 'b', ad: 'Göğüs' };
+  const c = { ...sablon, id: 'c', ad: 'Bacak' };
+  const k = { '2026-12-11': kayit({ sablonId: 'b', ad: 'Göğüs' }), '2026-12-15': kayit(), '2026-12-13': kayit({ sablonId: 'c', ad: 'Bacak' }) };
+  assert.equal(siradaki([sablon, b, c], k, BUGUN).id, 'b');
+  assert.equal(siradaki([sablon, b], {}, BUGUN).id, 'a');
+  assert.equal(siradaki([], {}, BUGUN), undefined);
+  assert.deepEqual(bekleyenler({ ...kayitlar(['2026-12-15', '2026-12-12', BUGUN], { durum: 'planlandi' }), '2026-12-10': kayit() }, BUGUN),
+    ['2026-12-12', '2026-12-15']);
+  assert.deepEqual(ayOzeti({ ...k, '2026-12-14': kayit(), '2026-11-30': kayit() }, BUGUN), { sayi: 4, enCok: 'Sırt', puan: 40 });
+});
+
 test('yedek doğrulama', () => {
-  const iyi = { ...bosVeri(), isim: 'Ali', sablonlar: [sablon], kayitlar: { '2026-12-10': kayitOlustur(sablon) } };
+  const iyi = {
+    ...bosVeri(), isim: 'Ali', boy: 180, foto: 'data:image/jpeg;base64,AAAA', sablonlar: [sablon],
+    kayitlar: { '2026-12-10': kayit({ hareketler: [{ ad: 'Barfiks', not: '', kg: 12.5 }] }) },
+    kilolar: { '2026-12-10': 80.5 }, kiloSorulan: '2026-12-10',
+  };
   assert.deepEqual(dogrula(JSON.parse(JSON.stringify(iyi))), iyi);
   for (const kotu of [
-    null, [], {}, { ...iyi, surum: 2 }, { ...iyi, isim: 5 }, { ...iyi, kayitlar: [] },
+    null, [], {}, { ...iyi, surum: 3 }, { ...iyi, isim: 5 }, { ...iyi, kayitlar: [] },
     { ...iyi, sablonlar: [{ ...sablon, renk: 'red;x:url(a)' }] },
     { ...iyi, sablonlar: [{ ...sablon, hareketler: [{ ad: 'a' }] }] },
-    { ...iyi, kayitlar: { '2026-02-31': kayitOlustur(sablon) } },
+    { ...iyi, kayitlar: { '2026-02-31': kayit() } },
     { ...iyi, kayitlar: { '2026-12-10': null } },
+    { ...iyi, kayitlar: { '2026-12-10': kayit({ durum: 'x' }) } },
+    { ...iyi, kayitlar: { '2026-12-10': kayit({ hareketler: [{ ad: 'a', not: '', kg: '5' }] }) } },
+    { ...iyi, boy: '180' }, { ...iyi, foto: 'https://ornek.com/a.jpg' }, { ...iyi, foto: 'data:image/jpeg;base64,A" onerror="x' },
+    { ...iyi, kilolar: { '2026-12-10': 5 } }, { ...iyi, ayarlar: { dil: 'xx', kiloSor: true } }, { ...iyi, ayarlar: undefined },
   ]) assert.throws(() => dogrula(kotu));
+});
+
+test('sürüm 1 verisi taşınır', () => {
+  const { durum, planli, ...eskiKayit } = kayit();
+  const eski = { surum: 1, isim: 'Ali', sablonlar: [sablon], kayitlar: { '2026-12-10': eskiKayit } };
+  const yeni = dogrula(structuredClone(eski));
+  assert.deepEqual(yeni, { ...bosVeri(), isim: 'Ali', sablonlar: [sablon], kayitlar: { '2026-12-10': kayit() } });
+  assert.deepEqual(dogrula(yeni), yeni);
+  assert.throws(() => dogrula({ ...eski, kayitlar: [] }));
+  assert.throws(() => dogrula({ ...eski, kayitlar: { '2026-12-10': null } }));
 });
 
 test('bozuk verinin üzerine yazılmaz', () => {
@@ -50,4 +142,26 @@ test('bozuk verinin üzerine yazılmaz', () => {
   assert.equal(depo.get('sporcu-takip-bozuk'), '{bozuk');
   yaz({ ...bosVeri(), isim: 'Ali' });
   assert.deepEqual(oku(), { veri: { ...bosVeri(), isim: 'Ali' }, bozuk: false });
+});
+
+test('iki dilde aynı metinler var', () => {
+  const yerler = (s) => [...s.matchAll(/\{\w+\}/g)].map(String).sort();
+  assert.deepEqual(Object.keys(METINLER.en), Object.keys(METINLER.tr));
+  for (const k of Object.keys(METINLER.tr)) assert.deepEqual(yerler(METINLER.en[k]), yerler(METINLER.tr[k]), k);
+});
+
+test('bulunma eki', () => {
+  dilSec('tr');
+  assert.deepEqual(['Göğüs', 'Sırt', 'Bacak', 'Kol', 'Omuz', 'Push 2'].map(siraMetni),
+    [' Göğüs’te', ' Sırt’ta', ' Bacak’ta', ' Kol’da', ' Omuz’da', ': Push 2']);
+});
+
+// Listede unutulan dosya internetsiz açılmaz; listede olup diskte olmayan dosya güncellemeyi tümden durdurur.
+test('service worker bütün dosyaları önbelleğe alır', () => {
+  const liste = readFileSync('docs/sw.js', 'utf8').match(/const DOSYALAR = (\[[\s\S]*?\n\]);/)[1];
+  const dosyalar = new Function(`return ${liste}`)();
+  const diskte = readdirSync('docs', { recursive: true, withFileTypes: true }).filter((d) => d.isFile())
+    .map((d) => `${d.parentPath}/${d.name}`.replaceAll('\\', '/').slice('docs/'.length))
+    .filter((d) => !['sw.js', '.nojekyll', 'index.html', 'fonts/OFL.txt'].includes(d));
+  assert.deepEqual(dosyalar.filter((d) => d !== './').sort(), diskte.sort());
 });
