@@ -1,6 +1,6 @@
 import { basHarfBuyuk, dil, dilSec, gunMetni, sayiYaz, siraMetni, t, tarihYaz } from './dil.js';
 import {
-  agirliklar, ayBilgisi, bekleyenler, dogrula, gunAnahtari, gunFarki, ilerleme, kayitOlustur, oku,
+  agirliklar, ayBilgisi, ayOzeti, bekleyenler, dogrula, gunAnahtari, gunFarki, ilerleme, kayitOlustur, oku,
   RUTBELER, sayiOku, siradaki, sonKayit, yaz,
 } from './veri.js';
 
@@ -132,10 +132,7 @@ function ciz() {
   const agirlik = agirliklar(veri.kayitlar);
   $('sablonlar').innerHTML = veri.sablonlar.map((s) => sablonKarti(s, '', agirlik)).join('')
     || `<p class="bos">${t('sablon_yok')}</p>`;
-  if ($('isim').value !== veri.isim) $('isim').value = veri.isim;
-  const gunler = Object.keys(veri.kayitlar).filter((g) => veri.kayitlar[g].durum === 'tamamlandi');
-  $('toplam').textContent = gunler.length;
-  $('bu-ay').textContent = gunler.filter((g) => g.startsWith(bugun().slice(0, 7))).length;
+  cizProfil();
 }
 
 function cizOzet() {
@@ -482,6 +479,124 @@ $('duzenleyici').addEventListener('cancel', (e) => {
 
 /* Profil */
 
+let grafikHepsi = false; // false: son 30 gün
+
+function cizProfil() {
+  const isim = veri.isim.trim();
+  const durum = ilerleme(veri.kayitlar, bugun());
+  const ay = ayOzeti(veri.kayitlar, bugun());
+  $('foto-sec').innerHTML = veri.foto ? `<img src="${veri.foto}" alt="">`
+    : isim ? esc([...isim][0].toLocaleUpperCase(dil)) : ikon('profil');
+  $('foto-sil').hidden = !veri.foto;
+  $('profil-isim').textContent = isim;
+  $('profil-ozet').textContent = t('toplam_ozet', {
+    rutbe: t(RUTBELER[durum.rutbe].ad), puan: durum.puan, n: Object.keys(durum.gunluk).length,
+  });
+  $('ay-sayi').textContent = ay.sayi;
+  $('ay-puan').textContent = ay.puan;
+  $('ay-en-cok').textContent = ay.enCok ?? '–';
+  if ($('isim').value !== veri.isim) $('isim').value = veri.isim;
+  $('kilo-sor').checked = veri.ayarlar.kiloSor;
+  cizKilo();
+}
+
+function cizKilo() {
+  const tumu = Object.entries(veri.kilolar).sort(([a], [b]) => a.localeCompare(b));
+  if (!tumu.length) {
+    $('kilo-icerik').innerHTML = `<p class="soluk">${t('kilo_yok')}</p>`;
+    return;
+  }
+  const son = tumu.at(-1)[1];
+  const vki = veri.boy && son / (veri.boy / 100) ** 2;
+  const noktalar = grafikHepsi ? tumu : tumu.filter(([g]) => gunFarki(g, bugun()) < 30);
+  $('kilo-icerik').innerHTML = `
+    <dl class="kilo-ust">
+      <div><dt>${t('guncel_kilo')}</dt><dd>${t('kg', { n: sayiYaz(son) })}</dd></div>
+      ${vki ? `<div><dt>${t('vki')}</dt><dd>${sayiYaz(Math.round(vki * 10) / 10)}</dd></div>` : ''}
+    </dl>
+    <div class="secenek">${[['son_30', false], ['tumu', true]].map(([ad, hepsi]) =>
+      `<button type="button" class="dugme" data-hepsi="${hepsi}" aria-pressed="${grafikHepsi === hepsi}">${t(ad)}</button>`).join('')}</div>
+    ${noktalar.length > 1 ? kiloGrafigi(noktalar) : `<p class="soluk">${t('kilo_tek')}</p>`}`;
+}
+
+function kiloGrafigi(noktalar) {
+  const kilolar = noktalar.map(([, kg]) => kg);
+  const [az, cok] = [Math.min(...kilolar), Math.max(...kilolar)];
+  const [ilkGun, sonGun] = [noktalar[0][0], noktalar.at(-1)[0]];
+  const x = (gun) => 44 + (gunFarki(ilkGun, gun) / gunFarki(ilkGun, sonGun)) * 268;
+  const y = (kg) => (az === cok ? 70 : 14 + ((cok - kg) / (cok - az)) * 112);
+  const yerler = noktalar.map(([gun, kg]) => [x(gun).toFixed(1), y(kg).toFixed(1)]);
+  const tarih = (gun) => esc(tarihYaz(anahtardan(gun), { day: 'numeric', month: 'short', year: grafikHepsi ? '2-digit' : undefined }));
+  const etiket = t('grafik', { ilk: sayiYaz(kilolar[0]), son: sayiYaz(kilolar.at(-1)), az: sayiYaz(az), cok: sayiYaz(cok) });
+  return `<svg class="grafik" viewBox="0 0 320 156" role="img" aria-label="${etiket}">
+    ${[...new Set([cok, az])].map((kg) => `<line x1="44" x2="312" y1="${y(kg)}" y2="${y(kg)}"/><text x="36" y="${y(kg) + 4}" text-anchor="end">${sayiYaz(kg)}</text>`).join('')}
+    <polyline points="${yerler.map((n) => n.join()).join(' ')}"/>
+    ${(yerler.length > 31 ? yerler.slice(-1) : yerler).map(([cx, cy]) => `<circle cx="${cx}" cy="${cy}" r="3.5"/>`).join('')}
+    <text x="44" y="150">${tarih(ilkGun)}</text><text x="312" y="150" text-anchor="end">${tarih(sonGun)}</text>
+  </svg>`;
+}
+
+$('kilo-icerik').addEventListener('click', (e) => {
+  const d = e.target.closest('button');
+  if (!d) return;
+  grafikHepsi = d.dataset.hepsi === 'true';
+  cizKilo();
+  $('kilo-icerik').querySelector('[aria-pressed="true"]').focus();
+});
+
+/** Elle açılınca "Bugün geç" yerine "Vazgeç" yazar ve "bir daha sorma" kutusu görünmez. */
+function kiloAc(elle) {
+  $('kilo-deger').value = veri.kilolar[bugun()] === undefined ? '' : sayiYaz(veri.kilolar[bugun()]);
+  $('kilo-sorma').checked = false;
+  $('kilo-sorma').parentElement.hidden = elle;
+  $('kilo-gec').textContent = t(elle ? 'vazgec' : 'bugun_gec');
+  alanHatasi('kilo-deger', '');
+  $('kilo').showModal();
+}
+
+/** Günde bir kez; başka bir pencere açıksa araya girmez. */
+function kiloSor() {
+  if (!veri.kabul || !veri.ayarlar.kiloSor || veri.kiloSorulan === bugun() || document.querySelector('dialog[open]')) return;
+  if (veri.kilolar[bugun()] === undefined) kiloAc(false);
+}
+
+$('kilo-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const kg = sayiOku($('kilo-deger').value, 20, 400);
+  if (!kg) {
+    alanHatasi('kilo-deger', t('kilo_hata'));
+    $('kilo-deger').focus();
+  } else if (degistir((v) => { v.kilolar[bugun()] = kg; })) {
+    $('kilo').close();
+    bildir(t('kilo_kaydedildi'));
+  }
+});
+$('kilo-gec').addEventListener('click', () => $('kilo').close());
+// Geri tuşu "Bugün geç" sayılır.
+$('kilo').addEventListener('close', () => degistir((v) => {
+  v.kiloSorulan = bugun();
+  if ($('kilo-sorma').checked) v.ayarlar.kiloSor = false;
+}));
+$('kilo-ekle').addEventListener('click', () => kiloAc(true));
+$('kilo-sor').addEventListener('change', (e) => degistir((v) => { v.ayarlar.kiloSor = e.target.checked; }));
+
+$('foto-sec').addEventListener('click', () => $('foto-dosya').click());
+$('foto-sil').addEventListener('click', () => degistir((v) => { v.foto = ''; }));
+$('foto-dosya').addEventListener('change', async (e) => {
+  const [dosya] = e.target.files;
+  e.target.value = '';
+  if (!dosya) return;
+  try {
+    const resim = await createImageBitmap(dosya);
+    const kenar = Math.min(resim.width, resim.height);
+    const tuval = Object.assign(document.createElement('canvas'), { width: 256, height: 256 });
+    tuval.getContext('2d').drawImage(resim, (resim.width - kenar) / 2, (resim.height - kenar) / 2, kenar, kenar, 0, 0, 256, 256);
+    degistir((v) => { v.foto = tuval.toDataURL('image/jpeg', .8); });
+  } catch {
+    sor({ baslik: t('foto_hata'), metin: t('foto_hata_metin') });
+  }
+});
+
 $('isim').addEventListener('input', (e) => degistir((v) => { v.isim = e.target.value; }));
 $('isim').addEventListener('keydown', (e) => { if (e.key === 'Enter') e.target.blur(); });
 
@@ -611,6 +726,7 @@ ciz();
   if (bozuk) await sor({ baslik: t('bozuk'), metin: t('bozuk_metin') });
   if (!veri.tanitim) await tanitimAc();
   if (!veri.kabul) await baslangicAc();
+  kiloSor();
 })();
 
 // Uygulama arka planda beklerken gün değişmiş olabilir.
@@ -620,6 +736,7 @@ document.addEventListener('visibilitychange', () => {
   cizilenGun = bugun();
   ayaGit(0);
   ciz();
+  kiloSor();
 });
 // Aynı anda açık ikinci sekme eski veriyle üzerine yazmasın.
 addEventListener('storage', () => {

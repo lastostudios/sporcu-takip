@@ -58,13 +58,36 @@
 
     <section id="ekran-profil" hidden>
       <h1 data-t="profil"></h1>
+      <div class="kimlik">
+        <button type="button" class="avatar" id="foto-sec" data-t-etiket="foto_sec"></button>
+        <div>
+          <h2 id="profil-isim"></h2>
+          <p id="profil-ozet" class="soluk"></p>
+          <button type="button" class="metin-dugme" id="foto-sil" data-t="foto_sil"></button>
+        </div>
+      </div>
+      <input type="file" id="foto-dosya" accept="image/*" hidden>
+
+      <div class="kart">
+        <h2 data-t="ay_ozeti"></h2>
+        <dl class="sayilar">
+          <div><dt data-t="ay_sayi"></dt><dd id="ay-sayi"></dd></div>
+          <div><dt data-t="ay_puan"></dt><dd id="ay-puan"></dd></div>
+          <div class="genis"><dt data-t="ay_en_cok"></dt><dd id="ay-en-cok"></dd></div>
+        </dl>
+      </div>
+
+      <div class="kart">
+        <h2 data-t="kilo_takibi"></h2>
+        <div id="kilo-icerik"></div>
+        <button type="button" class="dugme" id="kilo-ekle"><svg aria-hidden="true"><use href="#i-arti"/></svg><span data-t="kilo_ekle"></span></button>
+      </div>
+
+      <h2 class="bolum" data-t="ayarlar"></h2>
       <label class="alan"><span data-t="isim"></span>
         <input id="isim" maxlength="30" autocomplete="given-name" enterkeyhint="done">
       </label>
-      <dl class="sayilar">
-        <div><dt data-t="ay_sayi"></dt><dd id="toplam"></dd></div>
-        <div><dt data-t="ay_ozeti"></dt><dd id="bu-ay"></dd></div>
-      </dl>
+      <label class="kutu"><input type="checkbox" id="kilo-sor"><span data-t="kilo_sor"></span></label>
       <h2 data-t="yedekleme"></h2>
       <p class="soluk" data-t="yedek_metin"></p>
       <div class="liste">
@@ -152,6 +175,21 @@
       <h2 id="kutlama-baslik" data-t="rutbe_atladin"></h2>
       <p id="kutlama-metin"></p>
       <button class="dugme ana" data-t="devam"></button>
+    </form>
+  </dialog>
+
+  <dialog id="kilo" aria-labelledby="kilo-baslik">
+    <form id="kilo-form" novalidate>
+      <h2 id="kilo-baslik" data-t="kilo_soru"></h2>
+      <label class="alan"><span data-t="kilo_etiket"></span>
+        <input id="kilo-deger" maxlength="6" inputmode="decimal" autocomplete="off" aria-describedby="kilo-deger-hata">
+      </label>
+      <p id="kilo-deger-hata" class="hata" role="alert"></p>
+      <label class="kutu"><input type="checkbox" id="kilo-sorma"><span data-t="kilo_sorma"></span></label>
+      <div class="ikili">
+        <button type="button" class="dugme" id="kilo-gec"></button>
+        <button type="submit" class="dugme ana" data-t="kaydet"></button>
+      </div>
     </form>
   </dialog>
 
