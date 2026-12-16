@@ -1,7 +1,7 @@
-import { basHarfBuyuk, dil, dilSec, gunMetni, sayiYaz, t, tarihYaz } from './dil.js';
+import { basHarfBuyuk, dil, dilSec, gunMetni, sayiYaz, siraMetni, t, tarihYaz } from './dil.js';
 import {
   agirliklar, ayBilgisi, bekleyenler, dogrula, gunAnahtari, gunFarki, ilerleme, kayitOlustur, oku,
-  RUTBELER, sayiOku, sonKayit, yaz,
+  RUTBELER, sayiOku, siradaki, sonKayit, yaz,
 } from './veri.js';
 
 // Üstlerindeki koyu yazı hepsinde okunur (en az 4.5:1).
@@ -151,8 +151,32 @@ function cizOzet() {
     <dl class="durum">${[
       ['rutbe', rozet(rutbe) + t(rutbe)], ['puan', durum.puan],
       ['seri', `🔥 ${t('seri_hafta', { n: durum.seri })}`], ['bu_hafta', `${durum.buHafta}/${durum.hedef}`],
-    ].map(([ad, deger]) => `<div><dt>${t(ad)}</dt><dd>${deger}</dd></div>`).join('')}</dl>`;
+    ].map(([ad, deger]) => `<div><dt>${t(ad)}</dt><dd>${deger}</dd></div>`).join('')}</dl>${oneriSatiri(son)}`;
 }
+
+function oneriSatiri(son) {
+  const k = veri.kayitlar[bugun()];
+  if (k?.durum === 'tamamlandi') return `<p class="oneri">${t('bugun_tamam')}</p>`;
+  const sablon = siradaki(veri.sablonlar, veri.kayitlar, bugun());
+  const plan = k?.durum === 'planlandi';
+  if (!plan && !sablon) return '';
+  const metin = plan ? t('bugun_plan', { ad: k.ad })
+    : son ? basHarfBuyuk(t('oneri_dun', { zaman: gunMetni(gunFarki(son.gun, bugun())), ad: son.ad, sira: siraMetni(sablon.ad) }))
+      : t('oneri_ilk', { ad: sablon.ad });
+  return `<button type="button" class="oneri" id="oneri" ${plan ? '' : `data-id="${esc(sablon.id)}" aria-label="${esc(`${metin}. ${t('ekle')}`)}"`}
+    ><span>${esc(metin)}</span>${ikon(plan ? 'sag' : 'arti')}</button>`;
+}
+
+$('ozet').addEventListener('click', (e) => {
+  const d = e.target.closest('button');
+  if (!d) return;
+  const gun = bugun();
+  const sablon = veri.sablonlar.find((s) => s.id === d.dataset.id);
+  if (sablon && !idmanYaz((v) => { v.kayitlar[gun] = kayitOlustur(sablon, gun, gun, v.kayitlar[gun]); })) return;
+  // Kutlama açıldıysa üstte kalsın; panel kutlama kapanınca açılır.
+  if ($('kutlama').open) $('kutlama').addEventListener('close', () => gunAc(gun), { once: true });
+  else gunAc(gun);
+});
 
 /** Cevap bekleyen planlar tek tek, en eskiden başlayarak sorulur. */
 function cizBekleyen() {

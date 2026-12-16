@@ -100,6 +100,11 @@ nav [aria-current] { color: var(--ana); }
 .durum div { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; min-height: 48px; padding: 8px 12px; border-radius: 12px; background: var(--zemin); }
 .durum dt { white-space: nowrap; color: var(--soluk); font-size: .9375rem; }
 .durum dd { display: flex; align-items: center; gap: 6px; margin: 0; font: 600 1.25rem/1.1 var(--dar); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.oneri {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 52px; padding: 10px 12px;
+  border: 0; border-radius: 12px; background: var(--zemin); color: var(--yazi); font-weight: 600; text-align: left; transition: opacity .15s;
+}
+.oneri svg { color: var(--ana); }
 .rozet { width: 28px; height: 28px; stroke: var(--ana-ustu); stroke-width: 3; }
 .ay-baslik { display: flex; align-items: center; justify-content: space-between; margin: 20px 0 12px; }
 .hafta, .gunler { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
