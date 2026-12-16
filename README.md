@@ -13,7 +13,7 @@ A simple workout tracker that works offline. Mark what you trained on a calendar
 
 ## Features
 
-- Create your own workouts and exercises
+- Create your own workouts and exercises, with suggestions from a built-in library of 166 gym exercises
 - Calendar with completed, planned and skipped days
 - Weight per exercise, with the previous weight shown as a hint
 - Points, six ranks and a weekly streak (at least 3 workouts a week)
@@ -47,6 +47,8 @@ Then open http://localhost:8000.
 
 - `docs/`: the whole app, published by GitHub Pages
 - `docs/js/veri.js`: data model, points and storage
+- `docs/hareketler.json`: exercise library; within each muscle group the most common exercises come first
+- `docs/js/hareket.js`: exercise search
 - `docs/js/dil.js`: all texts, in Turkish and English
 - `docs/js/app.js`: user interface
 - `docs/sw.js`: offline cache

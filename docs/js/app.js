@@ -1,4 +1,5 @@
 import { basHarfBuyuk, dil, dilSec, gunMetni, sayiYaz, t, tarihYaz } from './dil.js';
+import { ara, hazirla, onerilenler, sade } from './hareket.js';
 import {
   agirliklar, ayBilgisi, ayOzeti, bekleyenler, dogrula, gunAnahtari, gunFarki, hepsiniSil, ilerleme, kayitOlustur, oku,
   RUTBELER, sayiOku, siradaki, sonKayit, yaz,
@@ -381,11 +382,12 @@ function adHatasi(metin) {
 }
 
 function cizHareketler() {
+  cizOnerilenler();
   $('hareket-hata').textContent = '';
   const son = taslak.hareketler.length - 1;
   $('hareketler').innerHTML = taslak.hareketler.map((h, i) => `
     <li data-sira="${i}">
-      <input data-alan="ad" maxlength="60" value="${esc(h.ad)}" placeholder="${t('hareket_adi')}" aria-label="${t('hareket_ad_etiket', { n: i + 1 })}" autocomplete="off">
+      <input data-alan="ad" role="combobox" aria-expanded="false" aria-autocomplete="list" maxlength="60" value="${esc(h.ad)}" placeholder="${t('hareket_adi')}" aria-label="${t('hareket_ad_etiket', { n: i + 1 })}" autocomplete="off">
       <input data-alan="not" maxlength="80" value="${esc(h.not)}" placeholder="${t('hareket_notu')}" aria-label="${t('hareket_not_etiket', { n: i + 1 })}" autocomplete="off">
       <div>
         <span>${i + 1}</span>
@@ -411,11 +413,13 @@ $('sablonlar').addEventListener('click', (e) => {
 $('sablon-ad').addEventListener('input', (e) => {
   taslak.ad = e.target.value;
   adHatasi('');
+  cizOnerilenler();
 });
 $('renkler').addEventListener('change', (e) => { taslak.renk = e.target.value; });
 $('hareketler').addEventListener('input', (e) => {
   taslak.hareketler[e.target.closest('li').dataset.sira][e.target.dataset.alan] = e.target.value;
   $('hareket-hata').textContent = '';
+  if (e.target.dataset.alan === 'ad') onerileriAc(e.target);
 });
 $('hareketler').addEventListener('click', (e) => {
   const d = e.target.closest('button');
@@ -434,6 +438,105 @@ $('hareket-ekle').addEventListener('click', () => {
   cizHareketler();
   $('hareketler').lastElementChild.querySelector('input').focus();
 });
+/* Hareket önerileri */
+
+let kutuphane = []; // dosya okunamazsa yalnızca kullanıcının kendi hareketleri önerilir
+fetch('hareketler.json').then((r) => r.json()).then((liste) => {
+  kutuphane = hazirla(liste);
+  if (taslak) cizOnerilenler();
+}).catch(() => {});
+
+let oneriAlani; // önerileri açık olan ad alanı
+
+/** Yeni idmanın adı bir kas grubuysa o grubun eklenmemiş yaygın hareketleri. */
+function cizOnerilenler() {
+  const eklenen = new Set(taslak.hareketler.map((h) => sade(h.ad)));
+  const adlar = taslak.id ? [] : onerilenler(kutuphane, taslak.ad, dil).filter((ad) => !eklenen.has(sade(ad)));
+  $('onerilenler').hidden = !adlar.length;
+  $('onerilen-etiketler').innerHTML = adlar.map((ad) =>
+    `<button type="button" data-ad="${esc(ad)}" aria-label="${esc(t('hareketi_ekle', { ad }))}">${ikon('arti')}${esc(ad)}</button>`).join('');
+}
+
+$('onerilen-etiketler').addEventListener('click', (e) => {
+  const d = e.target.closest('button');
+  if (!d) return;
+  taslak.hareketler.push({ ad: d.dataset.ad, not: '' });
+  cizHareketler();
+  ($('onerilen-etiketler').querySelector('button') ?? $('hareket-ekle')).focus({ preventScroll: true });
+});
+
+/** Kullanıcının şablonlarında ve geçmişinde geçen hareket adları, önce şablonlar. */
+function kendiHareketleri() {
+  const kayitlar = Object.keys(veri.kayitlar).sort().reverse().map((g) => veri.kayitlar[g]);
+  return [...new Set([...veri.sablonlar, ...kayitlar].flatMap((x) => x.hareketler.map((h) => h.ad)))];
+}
+
+function onerileriKapat() {
+  if (!oneriAlani) return;
+  oneriAlani.parentElement.querySelector('.oneriler')?.remove();
+  oneriAlani.setAttribute('aria-expanded', 'false');
+  oneriAlani.removeAttribute('aria-activedescendant');
+  oneriAlani = undefined;
+}
+
+function onerileriAc(alan) {
+  const liste = ara(kutuphane, kendiHareketleri(), alan.value, dil);
+  const acikti = oneriAlani === alan;
+  onerileriKapat();
+  if (!liste.length) return;
+  alan.insertAdjacentHTML('afterend', `<ul class="oneriler" id="oneri-listesi" role="listbox" aria-label="${t('oneriler')}">${liste.map((o, i) =>
+    `<li id="oneri-${i}" role="option" aria-selected="false" data-ad="${esc(o.ad)}">${esc(o.ad)}${
+      o.kas ? `<small>${t(o.kas)} · ${t(o.ekipman)}</small>` : ''}</li>`).join('')}</ul>`);
+  alan.setAttribute('aria-expanded', 'true');
+  alan.setAttribute('aria-controls', 'oneri-listesi');
+  oneriAlani = alan;
+  onerileriYerlestir(!acikti);
+}
+
+/** Alanı başlığın altına kaydırır, listeyi klavyenin üstünde kalan yüksekliğe sığdırır. */
+function onerileriYerlestir(kaydir) {
+  if (!oneriAlani) return;
+  const gorunen = visualViewport;
+  const ust = Math.max(gorunen.offsetTop, $('duzenleyici').querySelector('header').getBoundingClientRect().bottom) + 8;
+  if (kaydir) $('duzenleyici').scrollTop += oneriAlani.getBoundingClientRect().top - ust;
+  const bosluk = gorunen.offsetTop + gorunen.height - oneriAlani.getBoundingClientRect().bottom - 8;
+  oneriAlani.parentElement.querySelector('.oneriler').style.maxHeight = `${Math.max(bosluk, 104)}px`;
+}
+visualViewport.addEventListener('resize', () => onerileriYerlestir(true));
+
+function oneriSec(ad) {
+  const alan = oneriAlani;
+  taslak.hareketler[alan.closest('[data-sira]').dataset.sira].ad = ad;
+  alan.value = ad;
+  onerileriKapat();
+  cizOnerilenler();
+}
+
+// Dokunma odağı alandan almasın; yoksa liste seçim olmadan kapanır.
+$('hareketler').addEventListener('mousedown', (e) => { if (e.target.closest('.oneriler')) e.preventDefault(); });
+$('hareketler').addEventListener('focusout', onerileriKapat);
+$('hareketler').addEventListener('click', (e) => {
+  const o = e.target.closest('[role="option"]');
+  if (o) oneriSec(o.dataset.ad);
+});
+$('hareketler').addEventListener('keydown', (e) => {
+  if (!oneriAlani) return;
+  const secenekler = [...oneriAlani.parentElement.querySelectorAll('[role="option"]')];
+  const secili = secenekler.findIndex((o) => o.getAttribute('aria-selected') === 'true');
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    const yeni = secenekler.at((secili + (e.key === 'ArrowDown' ? 1 : secili < 0 ? 0 : -1)) % secenekler.length);
+    for (const o of secenekler) o.setAttribute('aria-selected', o === yeni);
+    oneriAlani.setAttribute('aria-activedescendant', yeni.id);
+    yeni.scrollIntoView({ block: 'nearest' });
+  } else if (e.key === 'Enter' && secili >= 0) {
+    oneriSec(secenekler[secili].dataset.ad);
+  } else if (e.key === 'Escape') {
+    onerileriKapat();
+  } else return;
+  e.preventDefault();
+  e.stopPropagation();
+});
+
 // Klavyedeki Enter formu göndermesin, yoksa yarım idman kaydedilir.
 $('duzen-form').addEventListener('keydown', (e) => {
   if (e.key === 'Enter' && e.target.matches('input')) {

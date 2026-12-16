@@ -1,9 +1,9 @@
 // docs/ içinde herhangi bir dosya değişince SURUM'u artır; yoksa telefonlar eski sürümde kalır.
-const SURUM = 10;
+const SURUM = 11;
 const ONEK = 'sporcu-takip-v';
 const ONBELLEK = ONEK + SURUM;
 const DOSYALAR = [
-  './', 'css/style.css', 'js/app.js', 'js/dil.js', 'js/veri.js', 'manifest.json',
+  './', 'css/style.css', 'js/app.js', 'js/dil.js', 'js/hareket.js', 'js/veri.js', 'manifest.json', 'hareketler.json',
   'privacy.html', 'terms.html',
   ...['tr', 'en'].flatMap((dil) => [1, 2, 3, 4].map((n) => `img/tanitim-${dil}-${n}.webp`)),
   'fonts/anton.woff2', 'fonts/anton-ext.woff2', 'fonts/archivo.woff2', 'fonts/archivo-ext.woff2',
