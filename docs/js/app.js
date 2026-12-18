@@ -275,7 +275,7 @@ function cizGun(degistiriliyor) {
         ? `<ul class="kayit-hareketler">${k.hareketler.map((h, i) => {
           const gecen = onceki.bul(h.ad);
           return `<li><span>${esc(h.ad)}${h.not ? `<small>${esc(h.not)}</small>` : ''}</span>${k.durum === 'gitmedi' ? '' : `
-            <label><input data-sira="${i}" maxlength="6" inputmode="decimal" autocomplete="off" enterkeyhint="done"
+            <label for="agirlik-${i}"><input id="agirlik-${i}" data-sira="${i}" maxlength="6" inputmode="decimal" autocomplete="off" enterkeyhint="done"
               value="${h.kg === undefined ? '' : sayiYaz(h.kg)}" aria-label="${esc(t('agirlik', { ad: h.ad }))}"
               placeholder="${gecen === undefined ? '' : t('gecen', { n: sayiYaz(gecen) })}" aria-describedby="agirlik-hata">kg</label>`}</li>`;
         }).join('')}</ul><p id="agirlik-hata" class="hata" role="alert"></p>`
@@ -754,8 +754,8 @@ function olcuAc(gun) {
   $('olcu-baslik').textContent = t(olcuGunu ? 'olcu_duzenle' : 'olcu_ekle');
   $('olcu-tarih').value = g;
   $('olcu-tarih').max = bugun();
-  $('olcu-alanlar').innerHTML = OLCULER.map((ad) => `<label class="alan"><span>${t(`o_${ad}`)}</span>
-    <input data-olcu="${ad}" maxlength="5" inputmode="decimal" autocomplete="off" enterkeyhint="next" aria-describedby="olcu-hata"
+  $('olcu-alanlar').innerHTML = OLCULER.map((ad) => `<label class="alan" for="olcu-${ad}"><span>${t(`o_${ad}`)}</span>
+    <input id="olcu-${ad}" data-olcu="${ad}" maxlength="5" inputmode="decimal" autocomplete="off" enterkeyhint="next" aria-describedby="olcu-hata"
       value="${olcu[ad] === undefined ? '' : sayiYaz(olcu[ad])}"></label>`).join('');
   $('olcu-sil').hidden = !olcuGunu;
   alanHatasi('olcu-tarih', '');
@@ -858,8 +858,8 @@ $('dil').addEventListener('change', (e) => {
 /* Geçici tasarım seçici; kaldırma adımları README'de ("Designs"). TEMALAR ve temaUygula js/tema.js'te. */
 
 function cizTasarimlar() {
-  $('tasarimlar').innerHTML = TEMALAR.map((tema) => `<label class="onizleme" data-tema="${tema}">
-    <input type="radio" name="tema" value="${tema}"><b aria-hidden="true">Aa 42</b><i></i><span>${t(`tema_${tema}`)}</span></label>`).join('');
+  $('tasarimlar').innerHTML = TEMALAR.map((tema) => `<label class="onizleme" data-tema="${tema}" for="tema-${tema}">
+    <input type="radio" name="tema" id="tema-${tema}" value="${tema}"><b aria-hidden="true">Aa 42</b><i></i><span>${t(`tema_${tema}`)}</span></label>`).join('');
 }
 $('tasarimlar').addEventListener('change', (e) => {
   if (degistir((v) => { v.ayarlar.tema = e.target.value; })) temaUygula(veri.ayarlar);
@@ -1013,8 +1013,10 @@ ekranAc('takvim');
 ciz();
 (async () => {
   if (bozuk) await sor({ baslik: t('bozuk'), metin: t('bozuk_metin') });
+  document.body.classList.toggle('ilk', !veri.kabul);
   if (!veri.tanitim) await tanitimAc();
   if (!veri.kabul) await baslangicAc();
+  document.body.classList.remove('ilk');
   kiloSor();
 })();
 

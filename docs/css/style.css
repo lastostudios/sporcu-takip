@@ -243,7 +243,8 @@ dialog header { display: flex; align-items: center; justify-content: space-betwe
 @keyframes kay { from { transform: translateY(100%); } }
 
 dialog.tam {
-  width: 100%; max-width: none; height: 100%; max-height: none; margin: 0;
+  /* Telefonun alt çubuğu gizlenince de ekranın tamamını kaplasın. */
+  inset: 0; width: 100%; max-width: none; height: 100%; min-height: 100vh; min-height: 100dvh; max-height: none; margin: 0;
   border: 0; border-top: var(--ust) solid var(--serit); border-radius: 0;
   background: var(--zemin); overscroll-behavior: contain; animation: kay .2s ease-out;
 }
@@ -320,6 +321,10 @@ section:nth-child(even) .parca img { transform: rotate(4deg); }
   padding: 24px var(--sag) calc(var(--alt) + 24px) var(--sol);
 }
 .baslangic h1 { margin: 0; font-size: 3.5rem; }
+#baslangic { animation: none; }
+dialog.tam::backdrop { background: #000; }
+/* İlk açılışta tanıtım ve "Seni tanıyalım" bitene kadar arkadaki ana sayfa görünmez. */
+.ilk main, .ilk nav { visibility: hidden; }
 
 /* Gizlilik ve koşullar sayfaları */
 .metin { padding-bottom: 48px; }

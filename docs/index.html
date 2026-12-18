@@ -122,17 +122,17 @@
 
       <div class="bolum">
       <h2 data-t="ayarlar"></h2>
-      <label class="alan"><span data-t="isim"></span>
+      <label class="alan" for="isim"><span data-t="isim"></span>
         <input id="isim" maxlength="30" autocomplete="given-name" enterkeyhint="done">
       </label>
-      <label class="alan"><span data-t="boy_istege"></span>
+      <label class="alan" for="boy"><span data-t="boy_istege"></span>
         <input id="boy" maxlength="5" inputmode="decimal" autocomplete="off" enterkeyhint="done" aria-describedby="boy-hata">
       </label>
       <p id="boy-hata" class="hata" role="alert"></p>
-      <label class="alan"><span data-t="dil"></span>
+      <label class="alan" for="dil"><span data-t="dil"></span>
         <select id="dil"><option value="" data-t="dil_oto"></option><option value="tr" lang="tr">Türkçe</option><option value="en" lang="en">English</option></select>
       </label>
-      <label class="alan"><span data-t="gorunum"></span>
+      <label class="alan" for="gorunum"><span data-t="gorunum"></span>
         <select id="gorunum"><option value="" data-t="gorunum_sistem"></option><option value="gunduz" data-t="gunduz"></option><option value="gece" data-t="gece"></option></select>
       </label>
       <!-- Geçici tasarım seçici; kaldırma adımları README'de ("Designs") -->
@@ -140,8 +140,8 @@
         <legend data-t="tasarim"></legend>
         <div id="tasarimlar"></div>
       </fieldset>
-      <label class="kutu"><input type="checkbox" id="kilo-sor"><span data-t="kilo_sor"></span></label>
-      <label class="kutu"><input type="checkbox" id="olcu-hatirlat"><span data-t="olcu_hatirlat"></span></label>
+      <label class="kutu" for="kilo-sor"><input type="checkbox" id="kilo-sor"><span data-t="kilo_sor"></span></label>
+      <label class="kutu" for="olcu-hatirlat"><input type="checkbox" id="olcu-hatirlat"><span data-t="olcu_hatirlat"></span></label>
 
       <div class="satirlar">
         <button type="button" class="dugme" id="tanitim-tekrar"><svg aria-hidden="true"><use href="#i-oynat"/></svg><span data-t="tanitim_tekrar"></span></button>
@@ -171,10 +171,10 @@
   </main>
 
   <nav data-t-etiket="ana_menu">
-    <button type="button" data-ekran="takvim"><svg aria-hidden="true"><use href="#i-takvim"/></svg><span data-t="takvim"></span></button>
-    <button type="button" data-ekran="idmanlar"><svg aria-hidden="true"><use href="#i-idman"/></svg><span data-t="idmanlarim"></span></button>
-    <button type="button" data-ekran="arkadaslar"><svg aria-hidden="true"><use href="#i-arkadaslar"/></svg><span data-t="arkadaslar"></span></button>
-    <button type="button" data-ekran="profil"><svg aria-hidden="true"><use href="#i-profil"/></svg><span data-t="profil"></span></button>
+    <button type="button" data-ekran="takvim" data-t-etiket="takvim"><svg aria-hidden="true"><use href="#i-takvim"/></svg><span data-t="takvim"></span></button>
+    <button type="button" data-ekran="idmanlar" data-t-etiket="idmanlarim"><svg aria-hidden="true"><use href="#i-idman"/></svg><span data-t="idmanlarim"></span></button>
+    <button type="button" data-ekran="arkadaslar" data-t-etiket="arkadaslar"><svg aria-hidden="true"><use href="#i-arkadaslar"/></svg><span data-t="arkadaslar"></span></button>
+    <button type="button" data-ekran="profil" data-t-etiket="profil"><svg aria-hidden="true"><use href="#i-profil"/></svg><span data-t="profil"></span></button>
   </nav>
 
   <dialog id="gun-paneli" class="panel" aria-labelledby="gun-baslik">
@@ -195,7 +195,7 @@
         <button type="submit" class="dugme ana" data-t="kaydet"></button>
       </header>
       <div class="duzen-govde">
-        <label class="alan"><span data-t="idman_adi"></span>
+        <label class="alan" for="sablon-ad"><span data-t="idman_adi"></span>
           <input id="sablon-ad" maxlength="24" data-t-ornek="idman_adi_ornek" aria-describedby="ad-hata" autocomplete="off">
         </label>
         <p id="ad-hata" class="hata" role="alert"></p>
@@ -231,15 +231,15 @@
         <h1 id="baslangic-baslik" data-t="hosgeldin"></h1>
         <p class="soluk" data-t="hosgeldin_metin"></p>
       </div>
-      <label class="alan"><span data-t="isim"></span>
+      <label class="alan" for="ilk-isim"><span data-t="isim"></span>
         <input id="ilk-isim" maxlength="30" autocomplete="given-name" aria-describedby="ilk-isim-hata">
       </label>
       <p id="ilk-isim-hata" class="hata" role="alert"></p>
-      <label class="alan"><span data-t="boy_istege"></span>
+      <label class="alan" for="ilk-boy"><span data-t="boy_istege"></span>
         <input id="ilk-boy" maxlength="5" inputmode="decimal" autocomplete="off" aria-describedby="ilk-boy-hata">
       </label>
       <p id="ilk-boy-hata" class="hata" role="alert"></p>
-      <label class="kutu"><input type="checkbox" id="ilk-onay" aria-describedby="ilk-onay-hata"><span id="ilk-onay-metin"></span></label>
+      <label class="kutu" for="ilk-onay"><input type="checkbox" id="ilk-onay" aria-describedby="ilk-onay-hata"><span id="ilk-onay-metin"></span></label>
       <p id="ilk-onay-hata" class="hata" role="alert"></p>
       <button type="submit" class="dugme ana" data-t="devam"></button>
     </form>
@@ -257,11 +257,11 @@
   <dialog id="kilo" aria-labelledby="kilo-baslik">
     <form id="kilo-form" novalidate>
       <h2 id="kilo-baslik" data-t="kilo_soru"></h2>
-      <label class="alan"><span data-t="kilo_etiket"></span>
+      <label class="alan" for="kilo-deger"><span data-t="kilo_etiket"></span>
         <input id="kilo-deger" maxlength="6" inputmode="decimal" autocomplete="off" aria-describedby="kilo-deger-hata">
       </label>
       <p id="kilo-deger-hata" class="hata" role="alert"></p>
-      <label class="kutu"><input type="checkbox" id="kilo-sorma"><span data-t="kilo_sorma"></span></label>
+      <label class="kutu" for="kilo-sorma"><input type="checkbox" id="kilo-sorma"><span data-t="kilo_sorma"></span></label>
       <div class="ikili">
         <button type="button" class="dugme" id="kilo-gec"></button>
         <button type="submit" class="dugme ana" data-t="kaydet"></button>
@@ -272,7 +272,7 @@
   <dialog id="olcu" aria-labelledby="olcu-baslik">
     <form id="olcu-form" novalidate>
       <h2 id="olcu-baslik"></h2>
-      <label class="alan"><span data-t="tarih"></span>
+      <label class="alan" for="olcu-tarih"><span data-t="tarih"></span>
         <input type="date" id="olcu-tarih" required aria-describedby="olcu-tarih-hata">
       </label>
       <p id="olcu-tarih-hata" class="hata" role="alert"></p>
