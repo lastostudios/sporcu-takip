@@ -19,6 +19,7 @@ A simple workout tracker that works offline. Mark what you trained on a calendar
 - Points, six ranks and a weekly streak (at least 3 workouts a week)
 - A suggestion for today's workout
 - Body weight chart, body mass index and a monthly summary
+- Body measurements with change and chart, and an optional monthly reminder
 - Backup to a file and restore
 - Turkish and English
 - Works without an internet connection

@@ -168,11 +168,28 @@ nav [aria-current] { border-color: var(--ana); color: var(--yazi); }
 .grafik line { stroke: var(--ince); stroke-width: 1; }
 .grafik polyline { stroke-width: 3; stroke-linejoin: round; }
 .grafik circle { fill: var(--ana); stroke-width: 3; }
-#kilo-icerik > .soluk { margin: 4px 0 12px; }
+#kilo-icerik > .soluk, #olcu-icerik > .soluk { margin: 4px 0 12px; }
+.olcu-liste { margin: 4px 0 12px; padding: 0; list-style: none; border-top: var(--kalin); }
+.olcu-liste > li { border-bottom: 1px solid var(--ince); }
+.olcu-liste button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 6px 0; border: 0; background: none; font-weight: 700; text-align: left; }
+.olcu-liste button > span { flex: 1; }
+.olcu-liste b { font: 400 1.5rem/1.2 var(--dev); white-space: nowrap; }
+.olcu-liste em { min-width: 3.6em; font-style: normal; font-size: .9375rem; text-align: right; white-space: nowrap; }
+.olcu-liste [aria-expanded="true"] b { box-shadow: inset 0 -6px var(--ana); }
+.olcu-liste .grafik, .olcu-liste > li > .soluk { margin: 0 0 12px; }
+.olcu-alanlar { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+.olcu-alanlar .alan { margin-top: 8px; }
+#olcu fieldset { margin: 16px 0 0; }
+#olcu .ikili { margin-top: 16px; }
+#olcu-sil { margin-top: 12px; }
+.kart { display: flex; align-items: center; gap: 4px 12px; flex-wrap: wrap; margin-top: 14px; padding: 8px 0 8px 12px; border: var(--kalin); background: var(--kagit); }
+.kart p { flex: 1 1 60%; font-weight: 600; line-height: 1.35; }
+.kart .ikon-dugme { order: 1; margin-left: auto; }
+.kart .metin-dugme { order: 2; flex-basis: 100%; }
 
 /* Formlar */
 .alan { display: grid; gap: 6px; margin-top: 14px; font-weight: 700; }
-input:not([type]), select {
+input:not([type]), input[type=date], select {
   width: 100%; min-height: 52px; padding: 10px 12px; font-weight: 500; font-size: 1.0625rem;
   background: var(--kagit); border: 2px solid var(--yazi); border-radius: 2px;
 }
@@ -263,7 +280,7 @@ legend { padding: 0; margin-bottom: 8px; font-weight: 700; }
 /* Son hareketin alanı da ekranın üstüne kaydırılabilsin. */
 .duzen-govde:has(.oneriler) { padding-bottom: 80vh; }
 
-#soru, #kutlama, #kilo { width: calc(100% - 32px); max-width: 400px; padding: 20px; }
+#soru, #kutlama, #kilo, #olcu { width: calc(100% - 32px); max-width: 400px; padding: 20px; }
 #soru p, #kutlama p { margin: 8px 0 20px; }
 #kilo h2 { font-size: 2.25rem; }
 #kilo .ikili { margin-top: 16px; }

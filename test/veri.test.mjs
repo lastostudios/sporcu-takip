@@ -5,7 +5,7 @@ import test from 'node:test';
 import { dilSec, gunMetni, METINLER } from '../docs/js/dil.js';
 import {
   agirliklar, ayBilgisi, ayOzeti, bekleyenler, bosVeri, dogrula, gunAnahtari, gunFarki, haftaBasi, ilerleme,
-  kayitOlustur, oku, sayiOku, siradaki, sonKayit, yaz,
+  kayitOlustur, oku, olcuOzeti, olcuZamani, sayiOku, siradaki, sonKayit, yaz,
 } from '../docs/js/veri.js';
 
 const BUGUN = '2026-12-16'; // çarşamba
@@ -107,6 +107,7 @@ test('yedek doğrulama', () => {
     ...bosVeri(), isim: 'Ali', boy: 180, foto: 'data:image/jpeg;base64,AAAA', sablonlar: [sablon],
     kayitlar: { '2026-12-10': kayit({ hareketler: [{ ad: 'Barfiks', not: '', kg: 12.5 }] }) },
     kilolar: { '2026-12-10': 80.5 }, kiloSorulan: '2026-12-10',
+    olculer: { '2026-12-10': { bel: 84.5, sagKol: 38 } }, ayarlar: { dil: 'en', kiloSor: false, olcuHatirlat: true },
   };
   assert.deepEqual(dogrula(JSON.parse(JSON.stringify(iyi))), iyi);
   for (const kotu of [
@@ -118,8 +119,28 @@ test('yedek doğrulama', () => {
     { ...iyi, kayitlar: { '2026-12-10': kayit({ durum: 'x' }) } },
     { ...iyi, kayitlar: { '2026-12-10': kayit({ hareketler: [{ ad: 'a', not: '', kg: '5' }] }) } },
     { ...iyi, boy: '180' }, { ...iyi, foto: 'https://ornek.com/a.jpg' }, { ...iyi, foto: 'data:image/jpeg;base64,A" onerror="x' },
-    { ...iyi, kilolar: { '2026-12-10': 5 } }, { ...iyi, ayarlar: { dil: 'xx', kiloSor: true } }, { ...iyi, ayarlar: undefined },
+    { ...iyi, kilolar: { '2026-12-10': 5 } }, { ...iyi, olculer: { '2026-12-10': { bel: 5 } } },
+    { ...iyi, olculer: { '2026-12-10': { kulak: 5 } } }, { ...iyi, olculer: { '2026-12-10': {} } }, { ...iyi, olculer: { '2026-12-10': { bel: '84' } } }, { ...iyi, ayarlar: { dil: 'xx', kiloSor: true } }, { ...iyi, ayarlar: undefined },
   ]) assert.throws(() => dogrula(kotu));
+});
+
+test('ölçüler gelmeden önceki yedek açılır', () => {
+  const { olculer, ...eski } = bosVeri();
+  eski.ayarlar = { dil: 'tr', kiloSor: true };
+  assert.deepEqual(dogrula(eski), { ...bosVeri(), ayarlar: { dil: 'tr', kiloSor: true, olcuHatirlat: false } });
+});
+
+test('ölçü özeti ve hatırlatma', () => {
+  const o = { '2026-12-10': { bel: 84, sagKol: 38 }, '2026-11-10': { bel: 85.5 }, '2026-12-01': { boyun: 40 } };
+  assert.deepEqual(olcuOzeti(o), [
+    { ad: 'bel', noktalar: [['2026-11-10', 85.5], ['2026-12-10', 84]], son: 84, fark: -1.5 },
+    { ad: 'sagKol', noktalar: [['2026-12-10', 38]], son: 38, fark: undefined },
+    { ad: 'boyun', noktalar: [['2026-12-01', 40]], son: 40, fark: undefined },
+  ]);
+  assert.equal(olcuOzeti({ a: { bel: 80.1 }, b: { bel: 80.3 } })[0].fark, 0.2);
+  assert.equal(olcuZamani({}, BUGUN), true);
+  assert.equal(olcuZamani({ '2026-11-17': { bel: 1 } }, BUGUN), false);
+  assert.equal(olcuZamani({ '2026-11-16': { bel: 1 } }, BUGUN), true);
 });
 
 test('sürüm 1 verisi taşınır', () => {

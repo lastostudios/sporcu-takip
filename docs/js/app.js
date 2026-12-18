@@ -2,7 +2,7 @@ import { basHarfBuyuk, dil, dilSec, gunMetni, sayiYaz, t, tarihYaz } from './dil
 import { ara, hazirla, onerilenler, sade } from './hareket.js';
 import {
   agirliklar, ayBilgisi, ayOzeti, bekleyenler, dogrula, gunAnahtari, gunFarki, hepsiniSil, ilerleme, kayitOlustur, oku,
-  RUTBELER, sayiOku, siradaki, sonKayit, yaz,
+  OLCU_SINIRI, OLCULER, olcuOzeti, olcuZamani, RUTBELER, sayiOku, siradaki, sonKayit, yaz,
 } from './veri.js';
 
 // İdman renkleri; arayüzde yalnızca küçük şerit olarak görünür.
@@ -136,6 +136,7 @@ function dilUygula() {
 
 function ciz() {
   cizOzet();
+  cizOlcuKarti();
   cizBekleyen();
   cizTakvim();
   const agirlik = agirliklar(veri.kayitlar);
@@ -612,7 +613,9 @@ function cizProfil() {
   }
   $('dil').value = veri.ayarlar.dil;
   $('kilo-sor').checked = veri.ayarlar.kiloSor;
+  $('olcu-hatirlat').checked = veri.ayarlar.olcuHatirlat;
   cizKilo();
+  cizOlculer();
 }
 
 function cizKilo() {
@@ -631,18 +634,19 @@ function cizKilo() {
     </dl>
     <div class="secenek">${[['son_30', false], ['tumu', true]].map(([ad, hepsi]) =>
       `<button type="button" data-hepsi="${hepsi}" aria-pressed="${grafikHepsi === hepsi}">${t(ad)}</button>`).join('')}</div>
-    ${noktalar.length > 1 ? kiloGrafigi(noktalar) : `<p class="soluk">${t('kilo_tek')}</p>`}`;
+    ${noktalar.length > 1 ? cizgiGrafik(noktalar, (d) => t('grafik', d), grafikHepsi) : `<p class="soluk">${t('kilo_tek')}</p>`}`;
 }
 
-function kiloGrafigi(noktalar) {
+/** etiket: ilk, son, en az ve en çok değerden ekran okuyucu metni. */
+function cizgiGrafik(noktalar, etiketYaz, yilli) {
   const kilolar = noktalar.map(([, kg]) => kg);
   const [az, cok] = [Math.min(...kilolar), Math.max(...kilolar)];
   const [ilkGun, sonGun] = [noktalar[0][0], noktalar.at(-1)[0]];
   const x = (gun) => 44 + (gunFarki(ilkGun, gun) / gunFarki(ilkGun, sonGun)) * 260;
   const y = (kg) => (az === cok ? 70 : 14 + ((cok - kg) / (cok - az)) * 112);
   const yerler = noktalar.map(([gun, kg]) => [x(gun).toFixed(1), y(kg).toFixed(1)]);
-  const tarih = (gun) => esc(tarihYaz(anahtardan(gun), { day: 'numeric', month: 'short', year: grafikHepsi ? '2-digit' : undefined }));
-  const etiket = t('grafik', { ilk: sayiYaz(kilolar[0]), son: sayiYaz(kilolar.at(-1)), az: sayiYaz(az), cok: sayiYaz(cok) });
+  const tarih = (gun) => esc(tarihYaz(anahtardan(gun), { day: 'numeric', month: 'short', year: yilli ? '2-digit' : undefined }));
+  const etiket = etiketYaz({ ilk: sayiYaz(kilolar[0]), son: sayiYaz(kilolar.at(-1)), az: sayiYaz(az), cok: sayiYaz(cok) });
   return `<svg class="grafik" viewBox="0 0 320 156" role="img" aria-label="${etiket}">
     ${[...new Set([cok, az])].map((kg) => `<line x1="44" x2="312" y1="${y(kg)}" y2="${y(kg)}"/><text x="36" y="${y(kg) + 4}" text-anchor="end">${sayiYaz(kg)}</text>`).join('')}
     <polyline points="${yerler.map((n) => n.join()).join(' ')}"/>
@@ -694,6 +698,120 @@ $('kilo').addEventListener('close', () => degistir((v) => {
 }));
 $('kilo-ekle').addEventListener('click', () => kiloAc(true));
 $('kilo-sor').addEventListener('change', (e) => degistir((v) => { v.ayarlar.kiloSor = e.target.checked; }));
+
+/* Vücut ölçüleri */
+
+let acikOlcu; // grafiği açık ölçü
+let olcuGunu; // pencerede düzenlenen ölçümün günü; yeni ölçümde undefined
+let olcuKartiKapandi = false; // kapatılan kart bir sonraki açılışa kadar görünmez
+
+const farkYaz = (n) => (n > 0 ? `+${sayiYaz(n)}` : n < 0 ? `−${sayiYaz(-n)}` : '0');
+
+function cizOlculer() {
+  const ozet = olcuOzeti(veri.olculer);
+  const gunler = Object.keys(veri.olculer).sort().reverse();
+  if (!gunler.length) {
+    $('olcu-icerik').innerHTML = `<p class="soluk">${t('olcu_yok')}</p>`;
+    return;
+  }
+  $('olcu-icerik').innerHTML = `
+    <ul class="olcu-liste">${ozet.map(({ ad, son, fark, noktalar }) => `<li>
+      <button type="button" data-olcu="${ad}" aria-expanded="${acikOlcu === ad}">
+        <span>${t(`o_${ad}`)}</span><b>${t('cm', { n: sayiYaz(son) })}</b>
+        <em ${fark === undefined ? 'aria-hidden="true">' : `aria-label="${t('olcu_fark', { n: farkYaz(fark) })}">${farkYaz(fark)}`}</em>
+      </button>${acikOlcu !== ad ? '' : noktalar.length > 1
+        ? cizgiGrafik(noktalar, (d) => t('olcu_grafik', { ...d, ad: t(`o_${ad}`) }), true)
+        : `<p class="soluk">${t('olcu_tek')}</p>`}</li>`).join('')}</ul>
+    <h3>${t('olcu_kayitlari')}</h3>
+    <div class="satirlar">${gunler.map((g) => `<button type="button" class="dugme" data-gun="${g}">
+      ${esc(tarihYaz(anahtardan(g), { day: 'numeric', month: 'long', year: 'numeric' }))} · ${t('olcu_sayisi', { n: Object.keys(veri.olculer[g]).length })}</button>`).join('')}</div>`;
+}
+
+$('olcu-icerik').addEventListener('click', (e) => {
+  const d = e.target.closest('button');
+  if (!d) return;
+  if (d.dataset.gun) return olcuAc(d.dataset.gun);
+  acikOlcu = acikOlcu === d.dataset.olcu ? undefined : d.dataset.olcu;
+  cizOlculer();
+  $('olcu-icerik').querySelector(`[data-olcu="${d.dataset.olcu}"]`).focus();
+});
+
+/** gun verilirse o günün ölçümü düzenlenir; yoksa bugün için yeni (bugün varsa o açılır). */
+function olcuAc(gun) {
+  const g = gun ?? bugun();
+  olcuGunu = veri.olculer[g] ? g : undefined;
+  const olcu = veri.olculer[g] ?? {};
+  $('olcu-baslik').textContent = t(olcuGunu ? 'olcu_duzenle' : 'olcu_ekle');
+  $('olcu-tarih').value = g;
+  $('olcu-tarih').max = bugun();
+  $('olcu-alanlar').innerHTML = OLCULER.map((ad) => `<label class="alan"><span>${t(`o_${ad}`)}</span>
+    <input data-olcu="${ad}" maxlength="5" inputmode="decimal" autocomplete="off" enterkeyhint="next" aria-describedby="olcu-hata"
+      value="${olcu[ad] === undefined ? '' : sayiYaz(olcu[ad])}"></label>`).join('');
+  $('olcu-sil').hidden = !olcuGunu;
+  alanHatasi('olcu-tarih', '');
+  $('olcu-hata').textContent = '';
+  $('olcu').showModal();
+}
+
+$('olcu-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const gun = $('olcu-tarih').value;
+  alanHatasi('olcu-tarih', /^\d{4}-\d\d-\d\d$/.test(gun) && gun <= bugun() ? '' : t('tarih_hata'));
+  const olcu = {};
+  let hatali;
+  for (const alan of $('olcu-alanlar').querySelectorAll('input')) {
+    const n = sayiOku(alan.value, ...OLCU_SINIRI);
+    alan.setAttribute('aria-invalid', n === undefined);
+    if (n === undefined) hatali ??= alan;
+    else if (n !== null) olcu[alan.dataset.olcu] = n;
+  }
+  const [az, cok] = OLCU_SINIRI;
+  $('olcu-hata').textContent = hatali ? t('olcu_hata', { az, cok }) : Object.keys(olcu).length ? '' : t('olcu_bos');
+  const ilkHata = $('olcu-form').querySelector('[aria-invalid="true"]') ?? (Object.keys(olcu).length ? null : $('olcu-alanlar').querySelector('input'));
+  if (ilkHata) return ilkHata.focus();
+  // Başka bir güne taşınan ölçüm o günün kaydının üzerine yazılacaksa sorulur.
+  if (gun !== olcuGunu && veri.olculer[gun] && !await sor({
+    baslik: t('olcu_ustune'), metin: t('olcu_ustune_metin', { gun: tarihYaz(anahtardan(gun), { day: 'numeric', month: 'long', year: 'numeric' }) }),
+    evet: t('degistir_evet'), tehlike: true,
+  })) return;
+  if (degistir((v) => {
+    if (olcuGunu) delete v.olculer[olcuGunu];
+    v.olculer[gun] = olcu;
+  })) {
+    $('olcu').close();
+    bildir(t('olcu_kaydedildi'));
+  }
+});
+$('olcu-alanlar').addEventListener('keydown', (e) => {
+  if (e.key !== 'Enter') return;
+  e.preventDefault();
+  const alanlar = [...$('olcu-alanlar').querySelectorAll('input')];
+  const sonraki = alanlar[alanlar.indexOf(e.target) + 1];
+  if (sonraki) sonraki.focus();
+  else e.target.blur();
+});
+$('olcu-vazgec').addEventListener('click', () => $('olcu').close());
+$('olcu-sil').addEventListener('click', async () => {
+  if (await sor({ baslik: t('olcu_sil'), metin: t('olcu_sil_metin'), evet: t('sil'), tehlike: true })
+    && degistir((v) => { delete v.olculer[olcuGunu]; })) {
+    $('olcu').close();
+    bildir(t('olcu_silindi'));
+  }
+});
+$('olcu-ekle').addEventListener('click', () => olcuAc());
+$('olcu-hatirlat').addEventListener('change', (e) => degistir((v) => { v.ayarlar.olcuHatirlat = e.target.checked; }));
+
+function cizOlcuKarti() {
+  const goster = veri.ayarlar.olcuHatirlat && !olcuKartiKapandi && olcuZamani(veri.olculer, bugun());
+  $('olcu-kart').hidden = !goster;
+  if (goster) $('olcu-kart-metin').textContent = t(Object.keys(veri.olculer).length ? 'olcu_kart' : 'olcu_kart_ilk');
+}
+$('olcu-kart-ekle').addEventListener('click', () => olcuAc());
+$('olcu-kart-kapat').addEventListener('click', () => {
+  olcuKartiKapandi = true;
+  cizOlcuKarti();
+  $('onceki-ay').focus();
+});
 
 $('foto-sec').addEventListener('click', () => $('foto-dosya').click());
 $('foto-degis').addEventListener('click', () => {

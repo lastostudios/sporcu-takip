@@ -44,6 +44,11 @@
     <section id="ekran-takvim">
       <h1 class="gizli" data-t="takvim"></h1>
       <div id="ozet"></div>
+      <div id="olcu-kart" class="kart" hidden>
+        <p id="olcu-kart-metin"></p>
+        <button type="button" class="metin-dugme" id="olcu-kart-ekle" data-t="olcu_ekle"></button>
+        <button type="button" class="ikon-dugme" id="olcu-kart-kapat" data-t-etiket="kapat"><svg aria-hidden="true"><use href="#i-kapat"/></svg></button>
+      </div>
       <div id="bekleyen" hidden></div>
       <div class="ay-baslik">
         <button type="button" class="ikon-dugme" id="onceki-ay" data-t-etiket="onceki_ay"><svg aria-hidden="true"><use href="#i-sol"/></svg></button>
@@ -95,6 +100,12 @@
       </div>
 
       <div class="bolum">
+        <h2 data-t="olculerim"></h2>
+        <div id="olcu-icerik"></div>
+        <button type="button" class="dugme" id="olcu-ekle"><svg aria-hidden="true"><use href="#i-arti"/></svg><span data-t="olcu_ekle"></span></button>
+      </div>
+
+      <div class="bolum">
         <h2 data-t="global_siralama"></h2>
         <div class="yakinda">
           <ol class="siralama" inert aria-hidden="true"></ol>
@@ -115,6 +126,7 @@
         <select id="dil"><option value="" data-t="dil_oto"></option><option value="tr" lang="tr">Türkçe</option><option value="en" lang="en">English</option></select>
       </label>
       <label class="kutu"><input type="checkbox" id="kilo-sor"><span data-t="kilo_sor"></span></label>
+      <label class="kutu"><input type="checkbox" id="olcu-hatirlat"><span data-t="olcu_hatirlat"></span></label>
 
       <div class="satirlar">
         <button type="button" class="dugme" id="tanitim-tekrar"><svg aria-hidden="true"><use href="#i-oynat"/></svg><span data-t="tanitim_tekrar"></span></button>
@@ -239,6 +251,26 @@
         <button type="button" class="dugme" id="kilo-gec"></button>
         <button type="submit" class="dugme ana" data-t="kaydet"></button>
       </div>
+    </form>
+  </dialog>
+
+  <dialog id="olcu" aria-labelledby="olcu-baslik">
+    <form id="olcu-form" novalidate>
+      <h2 id="olcu-baslik"></h2>
+      <label class="alan"><span data-t="tarih"></span>
+        <input type="date" id="olcu-tarih" required aria-describedby="olcu-tarih-hata">
+      </label>
+      <p id="olcu-tarih-hata" class="hata" role="alert"></p>
+      <fieldset>
+        <legend data-t="olcu_cm"></legend>
+        <div id="olcu-alanlar" class="olcu-alanlar"></div>
+      </fieldset>
+      <p id="olcu-hata" class="hata" role="alert"></p>
+      <div class="ikili">
+        <button type="button" class="dugme" id="olcu-vazgec" data-t="vazgec"></button>
+        <button type="submit" class="dugme ana" data-t="kaydet"></button>
+      </div>
+      <button type="button" class="dugme tehlike" id="olcu-sil"><svg aria-hidden="true"><use href="#i-sil"/></svg><span data-t="sil"></span></button>
     </form>
   </dialog>
 

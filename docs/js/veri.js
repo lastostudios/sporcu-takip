@@ -11,10 +11,11 @@ export const bosVeri = () => ({
   sablonlar: [],
   kayitlar: {}, // gün: { sablonId, ad, renk, hareketler: [{ ad, not, kg? }], durum, planli }
   kilolar: {}, // gün: kg
+  olculer: {}, // gün: { gogus: 102, bel: 84, ... } cm; boş bırakılan ölçü yazılmaz
   kiloSorulan: '', // kilo penceresinin en son açıldığı gün
   tanitim: false, // tanıtım görüldü mü
   kabul: false, // koşullar kabul edildi mi
-  ayarlar: { dil: '', kiloSor: true }, // dil boşsa telefonun dili
+  ayarlar: { dil: '', kiloSor: true, olcuHatirlat: false }, // dil boşsa telefonun dili
 });
 
 /* Günler */
@@ -89,6 +90,29 @@ export function sayiOku(metin, enAz, enCok) {
   if (!s) return null;
   const n = Number(s);
   return /^\d+\.?\d*$/.test(s) && n >= enAz && n <= enCok ? Math.round(n * 100) / 100 : undefined;
+}
+
+/* Vücut ölçüleri */
+
+export const OLCULER = ['gogus', 'omuz', 'bel', 'kalca', 'sagKol', 'solKol', 'onKol', 'uyluk', 'baldir', 'boyun'];
+export const OLCU_SINIRI = [10, 300]; // cm
+
+/** Girilmiş her ölçünün geçmişi, son değeri ve bir önceki ölçüme göre farkı. */
+export function olcuOzeti(olculer) {
+  const gunler = Object.keys(olculer).sort();
+  return OLCULER.map((ad) => {
+    const noktalar = gunler.filter((g) => olculer[g][ad] !== undefined).map((g) => [g, olculer[g][ad]]);
+    const [onceki, son] = noktalar.slice(-2).map(([, d]) => d);
+    return noktalar.length && {
+      ad, noktalar, son: son ?? onceki, fark: son === undefined ? undefined : Math.round((son - onceki) * 100) / 100,
+    };
+  }).filter(Boolean);
+}
+
+/** Hiç ölçü yoksa veya son ölçümün üzerinden 30 gün geçtiyse. */
+export function olcuZamani(olculer, bugun) {
+  const son = Object.keys(olculer).filter((g) => g <= bugun).sort().at(-1);
+  return !son || gunFarki(son, bugun) >= 30;
 }
 
 /* Puan, rütbe, seri: hepsi kayıtlardan hesaplanır, saklanmaz */
@@ -183,10 +207,17 @@ export function dogrula(d) {
       }];
     })),
     kilolar: Object.fromEntries(Object.entries(nesne(ek.kilolar)).map(([gun, kg]) => [gunu(gun), sayi(kg, 20, 400)])),
+    // Ölçüler sonradan eklendi; eski veride ve yedekte yoktur.
+    olculer: Object.fromEntries(Object.entries(nesne(ek.olculer ?? {})).map(([gun, o]) => {
+      sart(Object.keys(nesne(o)).length && Object.keys(o).every((a) => OLCULER.includes(a)));
+      return [gunu(gun), Object.fromEntries(OLCULER.filter((a) => o[a] !== undefined).map((a) => [a, sayi(o[a], ...OLCU_SINIRI)]))];
+    })),
     kiloSorulan: ek.kiloSorulan === '' ? '' : gunu(ek.kiloSorulan),
     tanitim: mantik(ek.tanitim),
     kabul: mantik(ek.kabul),
-    ayarlar: { dil: ek.ayarlar.dil, kiloSor: mantik(ek.ayarlar.kiloSor) },
+    ayarlar: {
+      dil: ek.ayarlar.dil, kiloSor: mantik(ek.ayarlar.kiloSor), olcuHatirlat: mantik(ek.ayarlar.olcuHatirlat ?? false),
+    },
   };
 }
 
