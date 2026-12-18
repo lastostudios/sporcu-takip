@@ -73,7 +73,7 @@
   & .kart { border: 0; border-radius: 2px; background: var(--not-kagidi); rotate: -.6deg; }
 
   /* Takvim: kâğıda çizilmiş tablo */
-  & .ay-baslik h2 { font-size: 2rem; }
+  & .ay-baslik h2 { font-size: clamp(1.5rem, 7.5vw, 2rem); white-space: nowrap; }
   & .hafta { color: var(--soluk); }
   & .gun { border-color: var(--ince); font: 700 1.25rem/1.1 var(--dev); color: var(--yazi); }
   & .gun > .sayi { position: relative; padding: 0 3px; }
