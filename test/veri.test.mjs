@@ -107,7 +107,7 @@ test('yedek doğrulama', () => {
     ...bosVeri(), isim: 'Ali', boy: 180, foto: 'data:image/jpeg;base64,AAAA', sablonlar: [sablon],
     kayitlar: { '2026-12-10': kayit({ hareketler: [{ ad: 'Barfiks', not: '', kg: 12.5 }] }) },
     kilolar: { '2026-12-10': 80.5 }, kiloSorulan: '2026-12-10',
-    olculer: { '2026-12-10': { bel: 84.5, sagKol: 38 } }, ayarlar: { dil: 'en', kiloSor: false, olcuHatirlat: true },
+    olculer: { '2026-12-10': { bel: 84.5, sagKol: 38 } }, ayarlar: { dil: 'en', kiloSor: false, olcuHatirlat: true, tema: 'defter' },
   };
   assert.deepEqual(dogrula(JSON.parse(JSON.stringify(iyi))), iyi);
   for (const kotu of [
@@ -120,14 +120,14 @@ test('yedek doğrulama', () => {
     { ...iyi, kayitlar: { '2026-12-10': kayit({ hareketler: [{ ad: 'a', not: '', kg: '5' }] }) } },
     { ...iyi, boy: '180' }, { ...iyi, foto: 'https://ornek.com/a.jpg' }, { ...iyi, foto: 'data:image/jpeg;base64,A" onerror="x' },
     { ...iyi, kilolar: { '2026-12-10': 5 } }, { ...iyi, olculer: { '2026-12-10': { bel: 5 } } },
-    { ...iyi, olculer: { '2026-12-10': { kulak: 5 } } }, { ...iyi, olculer: { '2026-12-10': {} } }, { ...iyi, olculer: { '2026-12-10': { bel: '84' } } }, { ...iyi, ayarlar: { dil: 'xx', kiloSor: true } }, { ...iyi, ayarlar: undefined },
+    { ...iyi, olculer: { '2026-12-10': { kulak: 5 } } }, { ...iyi, olculer: { '2026-12-10': {} } }, { ...iyi, olculer: { '2026-12-10': { bel: '84' } } }, { ...iyi, ayarlar: { dil: 'xx', kiloSor: true } }, { ...iyi, ayarlar: { ...iyi.ayarlar, tema: '"><x' } }, { ...iyi, ayarlar: undefined },
   ]) assert.throws(() => dogrula(kotu));
 });
 
 test('ölçüler gelmeden önceki yedek açılır', () => {
   const { olculer, ...eski } = bosVeri();
   eski.ayarlar = { dil: 'tr', kiloSor: true };
-  assert.deepEqual(dogrula(eski), { ...bosVeri(), ayarlar: { dil: 'tr', kiloSor: true, olcuHatirlat: false } });
+  assert.deepEqual(dogrula(eski), { ...bosVeri(), ayarlar: { ...bosVeri().ayarlar, dil: 'tr' } });
 });
 
 test('ölçü özeti ve hatırlatma', () => {
@@ -177,6 +177,6 @@ test('service worker bütün dosyaları önbelleğe alır', () => {
   const dosyalar = new Function(`return ${liste}`)();
   const diskte = readdirSync('docs', { recursive: true, withFileTypes: true }).filter((d) => d.isFile())
     .map((d) => `${d.parentPath}/${d.name}`.replaceAll('\\', '/').slice('docs/'.length))
-    .filter((d) => !['sw.js', '.nojekyll', 'index.html', 'fonts/OFL-Anton.txt', 'fonts/OFL-Archivo.txt'].includes(d));
+    .filter((d) => !['sw.js', '.nojekyll', 'index.html'].includes(d) && !/^fonts\/OFL-/.test(d));
   assert.deepEqual(dosyalar.filter((d) => d !== './').sort(), diskte.sort());
 });

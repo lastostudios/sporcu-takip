@@ -16,6 +16,13 @@
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icons/icon-180.png">
   <link rel="stylesheet" href="css/style.css">
+  <!-- Tasarımlar; seçici geçici, kaldırma adımları README'de ("Designs") -->
+  <link rel="stylesheet" href="css/tema-spor-salonu.css">
+  <link rel="stylesheet" href="css/tema-klasik.css">
+  <link rel="stylesheet" href="css/tema-defter.css">
+  <link rel="stylesheet" href="css/tema-premium.css">
+  <link rel="stylesheet" href="css/tema-skorbord.css">
+  <script src="js/tema.js"></script>
   <script type="module" src="js/app.js"></script>
 </head>
 <body>
@@ -125,6 +132,11 @@
       <label class="alan"><span data-t="dil"></span>
         <select id="dil"><option value="" data-t="dil_oto"></option><option value="tr" lang="tr">Türkçe</option><option value="en" lang="en">English</option></select>
       </label>
+      <!-- Geçici tasarım seçici; kaldırma adımları README'de ("Designs") -->
+      <fieldset class="tasarimlar">
+        <legend data-t="tasarim"></legend>
+        <div id="tasarimlar"></div>
+      </fieldset>
       <label class="kutu"><input type="checkbox" id="kilo-sor"><span data-t="kilo_sor"></span></label>
       <label class="kutu"><input type="checkbox" id="olcu-hatirlat"><span data-t="olcu_hatirlat"></span></label>
 

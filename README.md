@@ -21,6 +21,7 @@ A simple workout tracker that works offline. Mark what you trained on a calendar
 - Body weight chart, body mass index and a monthly summary
 - Body measurements with change and chart, and an optional monthly reminder
 - Backup to a file and restore
+- Five designs to choose from
 - Turkish and English
 - Works without an internet connection
 
@@ -52,10 +53,19 @@ Then open http://localhost:8000.
 - `docs/js/hareket.js`: exercise search
 - `docs/js/dil.js`: all texts, in Turkish and English
 - `docs/js/app.js`: user interface
+- `docs/css/style.css`: shared layout; `docs/css/tema-*.css`: one file per design (colors, fonts, lines, corners)
+- `docs/js/tema.js`: applies the chosen design before the page is drawn
 - `docs/sw.js`: offline cache
 - `test/`: unit tests
 
 When you change a file in `docs/`, increase `SURUM` in `docs/sw.js`; otherwise phones keep the old version.
+
+## Designs
+
+There are five designs to choose from in Profile > Settings > Design. The chooser is temporary.
+
+To remove a design: delete `docs/css/tema-<name>.css` and its fonts, its `<link>` line in `index.html`, `privacy.html` and `terms.html`, its name in `TEMALAR` (`docs/js/tema.js`) and in `docs/sw.js`, and its `tema_<name>` texts in `docs/js/dil.js`.
+To remove the chooser: also delete the `tasarimlar` fieldset in `index.html`, the "Geçici tasarım seçici" block in `app.js` and `style.css`, and the `cizTasarimlar()` call.
 
 ## Privacy
 

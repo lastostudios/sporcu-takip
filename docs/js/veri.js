@@ -15,7 +15,7 @@ export const bosVeri = () => ({
   kiloSorulan: '', // kilo penceresinin en son açıldığı gün
   tanitim: false, // tanıtım görüldü mü
   kabul: false, // koşullar kabul edildi mi
-  ayarlar: { dil: '', kiloSor: true, olcuHatirlat: false }, // dil boşsa telefonun dili
+  ayarlar: { dil: '', kiloSor: true, olcuHatirlat: false, tema: '' }, // dil boşsa telefonun dili, tema boşsa varsayılan
 });
 
 /* Günler */
@@ -192,7 +192,7 @@ export function dogrula(d) {
   const eski = d.surum === 1;
   const ek = eski ? bosVeri() : d; // sürüm 1'de olmayan alanlar
   sart(/^(data:image\/jpeg;base64,[A-Za-z0-9+/=]{1,400000})?$/.test(yazi(ek.foto)));
-  sart(['', 'tr', 'en'].includes(nesne(ek.ayarlar).dil));
+  sart(['', 'tr', 'en'].includes(nesne(ek.ayarlar).dil) && /^[a-z-]{0,24}$/.test(ek.ayarlar.tema ?? ''));
   return {
     surum: 2,
     isim: yazi(d.isim),
@@ -217,6 +217,7 @@ export function dogrula(d) {
     kabul: mantik(ek.kabul),
     ayarlar: {
       dil: ek.ayarlar.dil, kiloSor: mantik(ek.ayarlar.kiloSor), olcuHatirlat: mantik(ek.ayarlar.olcuHatirlat ?? false),
+      tema: ek.ayarlar.tema ?? '',
     },
   };
 }

@@ -27,10 +27,15 @@ const $ = (id) => document.getElementById(id);
 const esc = (s) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const ikon = (ad) => `<svg aria-hidden="true"><use href="#i-${ad}"/></svg>`;
 const rozet = (ad) => `<svg class="rozet" viewBox="0 0 48 48" aria-hidden="true">
-  <path fill="#111" stroke="none" d="M0 0h48v48H0z"/><path d="${ROZETLER[ad]}"/></svg>`;
+  <path class="taban" d="M0 0h48v48H0z"/><path d="${ROZETLER[ad]}"/></svg>`;
 /** Dev yazının puntosu en uzun kelimeye göre ayarlanır. */
 const enUzun = (metin) => Math.max(...metin.split(/\s+/).map((k) => k.length));
 const bugun = () => gunAnahtari(new Date());
+/** Rakam; skor tabelası teması öne sıfır koyar (0350), diğerleri gizler. Ekran okuyucu sıfırları okumaz. */
+const sayi = (n, hane = 1) => {
+  const sifir = '0'.repeat(Math.max(0, hane - String(n).length));
+  return `<span class="sayi">${sifir && `<span class="dolgu" aria-hidden="true">${sifir}</span>`}${n}</span>`;
+};
 const GUN_BICIMI = { day: 'numeric', month: 'long', weekday: 'long' };
 
 let { veri, bozuk } = oku();
@@ -63,7 +68,7 @@ function idmanYaz(islem) {
   if (rutbe > eski) {
     const { ad } = RUTBELER[rutbe];
     $('kutlama-rozet').innerHTML = rozet(ad) + Array.from({ length: 16 }, (_, i) =>
-      `<i style="--aci:${i * 22.5}deg;--renk:${i % 2 ? '#111' : '#ffd400'}"></i>`).join('');
+      `<i style="--aci:${i * 22.5}deg;--renk:var(${i % 2 ? '--yazi' : '--ana'})"></i>`).join('');
     $('kutlama-metin').textContent = t('rutbe_metin', { puan, rutbe: t(ad) });
     $('kutlama').showModal();
   }
@@ -126,6 +131,7 @@ function dilUygula() {
   $('surum').textContent = t('surum', { surum: UYGULAMA_SURUMU });
   $('oneri-sikayet').href = `mailto:${EPOSTA}?subject=${encodeURIComponent('Sporcu Takip – Geri Bildirim')}&body=${
     encodeURIComponent(`\n\n---\n${t('eposta_surum', { surum: UYGULAMA_SURUMU })}`)}`;
+  cizTasarimlar();
   const baglanti = (sayfa, metin) => `<a href="${sayfa}.html#${dil}" target="_blank" rel="noopener">${t(metin)}</a>`;
   $('ilk-onay-metin').innerHTML = t('onay', {
     kosullar: baglanti('terms', 'onay_kosullar'), gizlilik: baglanti('privacy', 'onay_gizlilik'),
@@ -152,9 +158,11 @@ function cizOzet() {
   $('ozet').innerHTML = `${bugunBlogu()}
     <p class="son">${son ? esc(t('son_idman', { zaman: gunMetni(gunFarki(son.gun, bugun())), ad: son.ad })) : t('idman_yok')}</p>
     <dl class="durum">${[
-      ['rutbe', rozet(rutbe) + t(rutbe)], ['puan', durum.puan],
-      ['seri', t('seri_hafta', { n: durum.seri })], ['bu_hafta', `${durum.buHafta}/${durum.hedef}`],
-    ].map(([ad, deger]) => `<div><dt>${t(ad)}</dt><dd>${deger}</dd></div>`).join('')}</dl>`;
+      ['rutbe', rozet(rutbe) + t(rutbe)], ['puan', sayi(durum.puan, 4)],
+      // doluluk: bazı temalar halka veya gösterge çizer; seride 12 hafta tam halkadır.
+      ['seri', t('seri_hafta', { n: sayi(durum.seri, 2) }), Math.min(durum.seri / 12, 1)],
+      ['bu_hafta', `${sayi(durum.buHafta)}/${sayi(durum.hedef)}`, Math.min(durum.buHafta / durum.hedef, 1)],
+    ].map(([ad, deger, doluluk]) => `<div class="d-${ad}"${doluluk === undefined ? '' : ` style="--doluluk:${doluluk}"`}><dt>${t(ad)}</dt><dd>${deger}</dd></div>`).join('')}</dl>`;
 }
 
 /** Bugünün idmanı, dev yazıyla: tamam, planlanan veya sıradaki. */
@@ -220,7 +228,7 @@ function cizTakvim() {
       aria-label="${esc(tarihYaz(tarih, GUN_BICIMI) + (k ? `, ${k.ad}, ${t(k.durum)}` : ''))}"
       ${gun === simdi ? 'aria-current="date"' : ''}
       style="${g === 1 ? `grid-column:${bosluk + 1};` : ''}${k ? `--renk:${k.renk}` : ''}"
-      ><span>${g}</span>${k ? `<i></i><small>${esc(k.ad)}</small>` : ''}</button>`;
+      >${sayi(g, 2)}${k ? `<i></i><small>${esc(k.ad)}</small>` : ''}</button>`;
   }
   $('gunler').innerHTML = html;
 }
@@ -600,11 +608,11 @@ function cizProfil() {
   $('profil-isim').style.setProperty('--harf', enUzun(isim));
   const { ad: rutbe } = RUTBELER[durum.rutbe];
   $('profil-ozet').innerHTML = `
-    <div class="buyuk"><dt>${t('puan')}</dt><dd>${durum.puan}</dd></div>
-    <div><dt>${t('ay_sayi')}</dt><dd>${Object.keys(durum.gunluk).length}</dd></div>
+    <div class="buyuk"><dt>${t('puan')}</dt><dd>${sayi(durum.puan, 4)}</dd></div>
+    <div><dt>${t('ay_sayi')}</dt><dd>${sayi(Object.keys(durum.gunluk).length, 2)}</dd></div>
     <div><dt>${t('rutbe')}</dt><dd>${rozet(rutbe)}${t(rutbe)}</dd></div>`;
-  $('ay-sayi').textContent = ay.sayi;
-  $('ay-puan').textContent = ay.puan;
+  $('ay-sayi').innerHTML = sayi(ay.sayi, 2);
+  $('ay-puan').innerHTML = sayi(ay.puan, 4);
   $('ay-en-cok').textContent = ay.enCok ?? '–';
   if ($('isim').value !== veri.isim) $('isim').value = veri.isim;
   if (document.activeElement !== $('boy')) {
@@ -612,6 +620,7 @@ function cizProfil() {
     alanHatasi('boy', '');
   }
   $('dil').value = veri.ayarlar.dil;
+  for (const r of document.querySelectorAll('[name="tema"]')) r.checked = r.value === (veri.ayarlar.tema || TEMALAR[0]);
   $('kilo-sor').checked = veri.ayarlar.kiloSor;
   $('olcu-hatirlat').checked = veri.ayarlar.olcuHatirlat;
   cizKilo();
@@ -845,6 +854,16 @@ $('dil').addEventListener('change', (e) => {
   dilUygula();
   ciz();
 });
+/* Geçici tasarım seçici; kaldırma adımları README'de ("Designs"). TEMALAR ve temaUygula js/tema.js'te. */
+
+function cizTasarimlar() {
+  $('tasarimlar').innerHTML = TEMALAR.map((tema) => `<label class="onizleme" data-tema="${tema}">
+    <input type="radio" name="tema" value="${tema}"><b aria-hidden="true">Aa 42</b><i></i><span>${t(`tema_${tema}`)}</span></label>`).join('');
+}
+$('tasarimlar').addEventListener('change', (e) => {
+  if (degistir((v) => { v.ayarlar.tema = e.target.value; })) temaUygula(veri.ayarlar);
+});
+
 $('hepsini-sil').addEventListener('click', async () => {
   if (await sor({ baslik: t('hepsini_sil_soru'), metin: t('hepsini_sil_metin'), evet: t('devam_sil'), tehlike: true })
     && await sor({ baslik: t('emin_misin'), metin: t('emin_metin'), evet: t('evet_sil'), tehlike: true })) {
@@ -889,6 +908,7 @@ $('yedek-dosya').addEventListener('change', async (e) => {
   if (await sor({ baslik: t('yedek_soru'), metin, evet: t('yukle') }) && degistir((v) => Object.assign(v, yeni, { tanitim: v.tanitim, kabul: v.kabul }))) {
     dilUygula();
     ciz();
+    temaUygula(veri.ayarlar);
     bildir(t('yedek_yuklendi'));
   }
 });
@@ -1005,6 +1025,7 @@ document.addEventListener('visibilitychange', () => {
 // Aynı anda açık ikinci sekme eski veriyle üzerine yazmasın.
 addEventListener('storage', () => {
   ({ veri } = oku());
+  temaUygula(veri.ayarlar);
   ciz();
 });
 

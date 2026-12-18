@@ -1,0 +1,33 @@
+/* Spor Salonu: krem zemin, siyah kalın çizgiler, tek sarı vurgu. */
+/* Her yazı tipi iki parça: latin ve latin-ext (ğ, ş, İ ikincisinde). */
+@font-face { font-family: Anton; font-display: swap; src: url(../fonts/anton.woff2) format("woff2"); }
+@font-face { font-family: Anton; font-display: swap; src: url(../fonts/anton-ext.woff2) format("woff2"); unicode-range: U+0100-0130, U+0132-02BA; }
+@font-face { font-family: Archivo; font-weight: 400 700; font-display: swap; src: url(../fonts/archivo.woff2) format("woff2"); }
+@font-face { font-family: Archivo; font-weight: 400 700; font-display: swap; src: url(../fonts/archivo-ext.woff2) format("woff2"); unicode-range: U+0100-0130, U+0132-02BA; }
+
+[data-tema="spor-salonu"] {
+  --zemin: #f4f1ea;
+  --kagit: #fff;
+  --dugme-zemin: var(--kagit);
+  --yazi: #111;
+  --soluk: #57534a;
+  --ince: #bdb6a6;
+  --hat: var(--yazi);
+  --ana: #ffd400;
+  --ana-yazi: #111;
+  --tehlike: #a01414;
+  --kalin: 3px solid var(--hat);
+  --kose: 2px;
+  --dev: Anton, Impact, "Arial Narrow", sans-serif;
+  --dev-kalin: 400;
+  --oran: .52; /* büyük yazının harf genişliği / punto */
+  --govde: Archivo, system-ui, sans-serif;
+  --donusum: uppercase;
+  --ikon-kalin: 3;
+  --ikon-uc: square;
+  --ikon-kose: miter;
+  --serit: var(--yazi);
+  --cubuk: #f4f1ea; /* telefonun üst çubuğu */
+  --tik: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23111' stroke-width='4'%3E%3Cpath d='m4 12 6 6L20 6'/%3E%3C/svg%3E");
+  color-scheme: light;
+}
