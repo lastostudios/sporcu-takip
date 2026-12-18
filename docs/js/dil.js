@@ -70,6 +70,7 @@ export const METINLER = {
     /* Yakında */
     global_siralama: 'Global Sıralama', yakinda: 'Çok yakında', yakinda_metin: 'Arkadaşlarını ekleyip yarışabileceksin',
     /* Ayarlar */
+    gorunum: 'Görünüm', gorunum_sistem: 'Sistem (telefonun ayarı)', gunduz: 'Gündüz', gece: 'Gece',
     tasarim: 'Tasarım', 'tema_spor-salonu': 'Spor Salonu', tema_klasik: 'Klasik', tema_defter: 'Antrenman Defteri', tema_premium: 'Sade Premium', tema_skorbord: 'Skorbord',
     ayarlar: 'Ayarlar', dil: 'Dil', dil_oto: 'Otomatik (telefonun dili)', kilo_sor: 'Her gün kilomu sor', tanitim_tekrar: 'Tanıtımı tekrar izle',
     yedekleme: 'Yedekleme', yedek_metin: 'Verilerin yalnızca bu telefonda durur. Telefon verileri silebilir; ara sıra yedek al.',
@@ -143,6 +144,7 @@ export const METINLER = {
     o_gogus: 'Chest', o_omuz: 'Shoulders', o_bel: 'Waist', o_kalca: 'Hips', o_sagKol: 'Right arm', o_solKol: 'Left arm',
     o_onKol: 'Forearm', o_uyluk: 'Thigh', o_baldir: 'Calf', o_boyun: 'Neck',
     global_siralama: 'Global Ranking', yakinda: 'Coming soon', yakinda_metin: 'You will be able to add friends and compete',
+    gorunum: 'Appearance', gorunum_sistem: 'System (phone setting)', gunduz: 'Light', gece: 'Dark',
     tasarim: 'Design', 'tema_spor-salonu': 'Gym', tema_klasik: 'Classic', tema_defter: 'Training Log', tema_premium: 'Calm Premium', tema_skorbord: 'Scoreboard',
     ayarlar: 'Settings', dil: 'Language', dil_oto: 'Automatic (phone language)', kilo_sor: 'Ask my weight every day', tanitim_tekrar: 'Watch the introduction again',
     yedekleme: 'Backup', yedek_metin: 'Your data stays only on this phone. The phone may clear it, so back up from time to time.',

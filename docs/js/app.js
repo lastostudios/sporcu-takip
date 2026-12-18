@@ -620,6 +620,7 @@ function cizProfil() {
     alanHatasi('boy', '');
   }
   $('dil').value = veri.ayarlar.dil;
+  $('gorunum').value = veri.ayarlar.gorunum;
   for (const r of document.querySelectorAll('[name="tema"]')) r.checked = r.value === (veri.ayarlar.tema || TEMALAR[0]);
   $('kilo-sor').checked = veri.ayarlar.kiloSor;
   $('olcu-hatirlat').checked = veri.ayarlar.olcuHatirlat;
@@ -862,6 +863,10 @@ function cizTasarimlar() {
 }
 $('tasarimlar').addEventListener('change', (e) => {
   if (degistir((v) => { v.ayarlar.tema = e.target.value; })) temaUygula(veri.ayarlar);
+});
+
+$('gorunum').addEventListener('change', (e) => {
+  if (degistir((v) => { v.ayarlar.gorunum = e.target.value; })) temaUygula(veri.ayarlar);
 });
 
 $('hepsini-sil').addEventListener('click', async () => {

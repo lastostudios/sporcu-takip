@@ -31,3 +31,17 @@
   --tik: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23111' stroke-width='4'%3E%3Cpath d='m4 12 6 6L20 6'/%3E%3C/svg%3E");
   color-scheme: light;
 }
+
+/* Gece: antrasit zemin, kırık beyaz yazı, kalın açık gri çizgiler, sarı vurgu aynı. */
+[data-tema="spor-salonu"][data-mod="gece"], [data-mod="gece"] [data-tema="spor-salonu"] {
+  --zemin: #1b1b19;
+  --kagit: #262623;
+  --yazi: #f1eee6;
+  --soluk: #b8b3a6;
+  --ince: #4b4842;
+  --hat: #cfcac0;
+  --tehlike: #ff8f80;
+  --serit: var(--zemin);
+  --cubuk: #1b1b19;
+  color-scheme: dark;
+}

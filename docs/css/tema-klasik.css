@@ -18,6 +18,8 @@
   --ana-yazi: #0f172a;
   --tehlike: #fca5a5;
   --baglanti: #fdba74;
+  --girdi-cizgi: #718096;
+  --yer-tutucu: #a3b1c4;
   --kalin: 1px solid var(--hat);
   --kose: 12px;
   --dev: "Barlow Condensed", "Arial Narrow", sans-serif;
@@ -98,7 +100,7 @@
   & .olcu-liste { border-top: 0; }
   & .secenek { gap: 8px; }
   & .secenek button { padding: 6px 14px; border: 0; border-radius: 999px; background: var(--dugme-zemin); color: var(--soluk); }
-  & .secenek [aria-pressed="true"] { background: var(--yazi); color: var(--ana-yazi); }
+  & .secenek [aria-pressed="true"] { background: var(--yazi); color: var(--zemin); }
   & .grafik polyline { stroke: var(--ana); stroke-width: 2.5; }
   & .grafik circle { stroke: var(--kagit); }
   & .grafik text { fill: var(--soluk); }
@@ -108,9 +110,9 @@
   & .satirlar .dugme { border-bottom: 1px solid var(--ince); }
 
   /* Formlar */
-  & input:not([type]), & input[type=date], & select { border: 1px solid #718096; border-radius: 12px; background: var(--zemin); font-weight: 400; }
-  & ::placeholder { color: #a3b1c4; }
-  & .kutu input { border: 2px solid #718096; border-radius: 8px; background: var(--zemin); }
+  & input:not([type]), & input[type=date], & select { border: 1px solid var(--girdi-cizgi); border-radius: 12px; background: var(--zemin); font-weight: 400; }
+  & ::placeholder { color: var(--yer-tutucu); }
+  & .kutu input { border: 2px solid var(--girdi-cizgi); border-radius: 8px; background: var(--zemin); }
   & .kutu input:checked { border-color: var(--ana); }
 
   /* Yakında */
@@ -153,4 +155,21 @@
   & .noktalar .secili { width: 28px; background: var(--ana); }
 
   & #bildirim { border-radius: 12px; }
+}
+
+/* Gündüz: açık gri zemin, beyaz kartlar, turuncu vurgu. */
+[data-tema="klasik"][data-mod="gunduz"], [data-mod="gunduz"] [data-tema="klasik"] {
+  --zemin: #eceff3;
+  --kagit: #fff;
+  --dugme-zemin: #e1e6ed;
+  --yazi: #111827;
+  --soluk: #4b5563;
+  --ince: #dde2e8;
+  --hat: #c2c9d3;
+  --tehlike: #b91c1c;
+  --baglanti: #c2410c;
+  --girdi-cizgi: #8a96a8;
+  --yer-tutucu: #6b7280;
+  --cubuk: #eceff3;
+  color-scheme: light;
 }

@@ -14,6 +14,7 @@
   --ana-yazi: #fff;
   --ana-acik: #e3efe9;
   --tehlike: #c4302b;
+  --perde: rgb(245 245 247 / .72);
   --golge: 0 1px 2px rgb(0 0 0 / .04), 0 4px 16px rgb(0 0 0 / .04);
   --kalin: 1px solid var(--ince);
   --kose: 14px;
@@ -40,7 +41,7 @@
   & dt { color: var(--soluk); font-size: .8125rem; font-weight: 500; letter-spacing: 0; }
   & dd { font-weight: 300; letter-spacing: -.02em; }
   & a:not(.dugme) { color: var(--ana); font-weight: 500; }
-  & :focus-visible { outline: 3px solid rgb(30 107 82 / .45); outline-offset: 2px; }
+  & :focus-visible { outline: 3px solid color-mix(in srgb, var(--ana) 50%, transparent); outline-offset: 2px; }
 
   & .dugme { border: 0; box-shadow: var(--golge); font-weight: 600; }
   & .dugme.ana { box-shadow: none; }
@@ -145,7 +146,7 @@
   & .yakinda { border-radius: 16px; }
   & .siralama li { border-bottom: 1px solid var(--ince); font: 500 1.0625rem/1.2 var(--govde); }
   & .siralama .harf { border-radius: 50%; background: var(--ince); color: var(--yazi); }
-  & .perde { background: rgb(245 245 247 / .72); color: var(--yazi); }
+  & .perde { background: var(--perde); color: var(--yazi); }
   & .perde strong { font-weight: 600; font-size: 2rem; letter-spacing: -.03em; }
   & .perde span { color: var(--soluk); font-weight: 500; }
 
@@ -186,4 +187,24 @@
   & .noktalar .secili { background: var(--yazi); }
 
   & #bildirim { border-radius: 14px; font-weight: 500; }
+}
+
+/* Gece: gerçek siyah zemin, koyu gri yüzeyler. */
+[data-tema="premium"][data-mod="gece"], [data-mod="gece"] [data-tema="premium"] {
+  --zemin: #000;
+  --kagit: #1c1c1e;
+  --dugme-zemin: #2c2c2e;
+  --yazi: #f5f5f7;
+  --soluk: #a1a1a6;
+  --ince: #2c2c2e;
+  --hat: #3a3a3c;
+  --ana: #3dbd8b;
+  --ana-yazi: #00140c;
+  --ana-acik: #12362a;
+  --tehlike: #ff6961;
+  --golge: none;
+  --perde: rgb(0 0 0 / .66);
+  --cubuk: #000;
+  --tik: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2300140c' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12 5 5L19 7'/%3E%3C/svg%3E");
+  color-scheme: dark;
 }

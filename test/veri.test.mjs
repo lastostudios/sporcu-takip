@@ -107,7 +107,7 @@ test('yedek doğrulama', () => {
     ...bosVeri(), isim: 'Ali', boy: 180, foto: 'data:image/jpeg;base64,AAAA', sablonlar: [sablon],
     kayitlar: { '2026-12-10': kayit({ hareketler: [{ ad: 'Barfiks', not: '', kg: 12.5 }] }) },
     kilolar: { '2026-12-10': 80.5 }, kiloSorulan: '2026-12-10',
-    olculer: { '2026-12-10': { bel: 84.5, sagKol: 38 } }, ayarlar: { dil: 'en', kiloSor: false, olcuHatirlat: true, tema: 'defter' },
+    olculer: { '2026-12-10': { bel: 84.5, sagKol: 38 } }, ayarlar: { dil: 'en', kiloSor: false, olcuHatirlat: true, tema: 'defter', gorunum: 'gece' },
   };
   assert.deepEqual(dogrula(JSON.parse(JSON.stringify(iyi))), iyi);
   for (const kotu of [
@@ -120,7 +120,7 @@ test('yedek doğrulama', () => {
     { ...iyi, kayitlar: { '2026-12-10': kayit({ hareketler: [{ ad: 'a', not: '', kg: '5' }] }) } },
     { ...iyi, boy: '180' }, { ...iyi, foto: 'https://ornek.com/a.jpg' }, { ...iyi, foto: 'data:image/jpeg;base64,A" onerror="x' },
     { ...iyi, kilolar: { '2026-12-10': 5 } }, { ...iyi, olculer: { '2026-12-10': { bel: 5 } } },
-    { ...iyi, olculer: { '2026-12-10': { kulak: 5 } } }, { ...iyi, olculer: { '2026-12-10': {} } }, { ...iyi, olculer: { '2026-12-10': { bel: '84' } } }, { ...iyi, ayarlar: { dil: 'xx', kiloSor: true } }, { ...iyi, ayarlar: { ...iyi.ayarlar, tema: '"><x' } }, { ...iyi, ayarlar: undefined },
+    { ...iyi, olculer: { '2026-12-10': { kulak: 5 } } }, { ...iyi, olculer: { '2026-12-10': {} } }, { ...iyi, olculer: { '2026-12-10': { bel: '84' } } }, { ...iyi, ayarlar: { dil: 'xx', kiloSor: true } }, { ...iyi, ayarlar: { ...iyi.ayarlar, tema: '"><x' } }, { ...iyi, ayarlar: { ...iyi.ayarlar, gorunum: 'mor' } }, { ...iyi, ayarlar: undefined },
   ]) assert.throws(() => dogrula(kotu));
 });
 

@@ -22,6 +22,9 @@
   --ana-yazi: #fff;
   --tehlike: #b3261e;
   --not-kagidi: #fff3b0;
+  --vurgu-zemin: rgb(200 36 28 / .08);
+  --basili: rgb(29 43 92 / .08);
+  --perde: rgb(29 43 92 / .62);
   --kalin: 2px solid var(--yazi);
   --kose: 3px;
   /* El çizimi çerçeve: her köşe farklı eğri */
@@ -54,10 +57,10 @@
 
   /* El çizimi düğmeler */
   & .dugme { border-radius: var(--el); font-family: var(--dev); font-size: 1.1875rem; font-weight: 700; }
-  & .dugme.ana { border: 2.5px solid var(--ana); background: rgb(200 36 28 / .06); color: var(--ana); }
-  & .dugme.ana.tehlike { background: var(--tehlike); color: #fff; }
+  & .dugme.ana { border: 2.5px solid var(--ana); background: var(--vurgu-zemin); color: var(--ana); }
+  & .dugme.ana.tehlike { background: var(--tehlike); color: var(--ana-yazi); }
   & .dugme.sade { background: none; }
-  & button:active, & a.dugme:active { background: rgb(29 43 92 / .08); color: var(--yazi); }
+  & button:active, & a.dugme:active { background: var(--basili); color: var(--yazi); }
 
   /* Bugün */
   & .dev span { text-decoration: underline var(--ana) 4px; text-underline-offset: .12em; text-decoration-skip-ink: none; }
@@ -88,7 +91,7 @@
   & .gun small { font: 700 .8125rem/1.25 var(--dev); text-transform: none; letter-spacing: 0; }
   & .gun.planlandi small { border: 0; color: var(--kursun); font-weight: 400; }
   & .gun.gitmedi small { color: var(--kursun); text-decoration-color: var(--ana); }
-  & .gun:active { background: rgb(29 43 92 / .08); color: var(--yazi); }
+  & .gun:active { background: var(--basili); color: var(--yazi); }
 
   /* İdmanlar: defter satırları */
   & .liste { border-bottom: 1px solid var(--ince); }
@@ -98,8 +101,8 @@
   & .satir { border-color: var(--ince); }
   & .satir em { font: 700 1rem/1.35 var(--dev); color: var(--ana); }
   & .panel .sablon, & .panel .sablon:first-child { border-top: 1px solid var(--ince); }
-  & .sablon[aria-pressed="true"] { background: rgb(200 36 28 / .08); color: var(--yazi); }
-  & .sablon:active { background: rgb(29 43 92 / .08); color: var(--yazi); }
+  & .sablon[aria-pressed="true"] { background: var(--vurgu-zemin); color: var(--yazi); }
+  & .sablon:active { background: var(--basili); color: var(--yazi); }
   & .bos { border-top: 1px solid var(--ince); }
 
   /* Profil */
@@ -107,7 +110,7 @@
   & .rakamlar dd { font-weight: 700; }
   & .bolum { border-top: 1px solid var(--ince); }
   /* Sol kenarda defterin kırmızı kenar çizgisi */
-  & main { background: linear-gradient(90deg, transparent 6px, rgb(200 36 28 / .35) 6px 7.5px, transparent 7.5px) 0 0 / 100% 100% no-repeat; }
+  & main { background: linear-gradient(90deg, transparent 6px, color-mix(in srgb, var(--ana) 40%, transparent) 6px 7.5px, transparent 7.5px) 0 0 / 100% 100% no-repeat; }
   & .cizelge div, & .olcu-liste > li { border-color: var(--ince); }
   & .cizelge dd, & .olcu-liste b { font-weight: 700; }
   & .olcu-liste { border-top: 1px solid var(--ince); }
@@ -130,11 +133,11 @@
   /* Yakında */
   & .siralama li { border-bottom: 1px solid var(--ince); font-weight: 700; }
   & .siralama .harf { border-radius: 50%; background: none; border: 2px solid var(--yazi); color: var(--yazi); }
-  & .perde { background: rgb(29 43 92 / .62); }
+  & .perde { background: var(--perde); }
 
   /* Pencereler */
   & dialog { border: 2px solid var(--yazi); border-radius: 6px 10px 8px 12px; background: var(--kagit); }
-  & dialog::backdrop { background: rgb(29 43 92 / .55); }
+  & dialog::backdrop { background: var(--perde); }
   & .panel { border-width: 2px 0 0; border-radius: 0; }
   & dialog.tam { border-width: var(--ust) 0 0; border-radius: 0; }
   & .kayit-ad { font-size: 2.25rem; }
@@ -150,7 +153,7 @@
   & .etiketler button { border: 1.5px solid var(--yazi); border-radius: var(--el); background: var(--kagit); }
   & .oneriler { border: 2px solid var(--yazi); border-radius: 4px; background: var(--kagit); }
   & .oneriler li { border-color: var(--ince); }
-  & .oneriler li:is([aria-selected="true"], :active) { background: rgb(200 36 28 / .1); color: var(--yazi); }
+  & .oneriler li:is([aria-selected="true"], :active) { background: var(--vurgu-zemin); color: var(--yazi); }
 
   /* Alt menü */
   & nav { background: var(--kagit); border-top: 2px solid var(--yazi); }
@@ -165,4 +168,25 @@
   & .noktalar .secili { background: var(--ana); }
 
   & #bildirim { border-radius: var(--el); }
+}
+
+/* Gece: kara tahta, tebeşir yazı, kırmızı tebeşir vurgu. */
+[data-tema="defter"][data-mod="gece"], [data-mod="gece"] [data-tema="defter"] {
+  --zemin: #1f2b25;
+  --kagit: #26342d;
+  --yazi: #eeece3; /* tebeşir */
+  --soluk: #bcc2b8;
+  --ince: #45554c;
+  --kare: rgb(238 236 227 / .07);
+  --kursun: #98a096;
+  --ana: #ff9c8c;
+  --ana-yazi: #1f2b25;
+  --tehlike: #ffb3a7;
+  --not-kagidi: #3b4637;
+  --vurgu-zemin: rgb(255 156 140 / .12);
+  --basili: rgb(238 236 227 / .1);
+  --perde: rgb(15 22 18 / .72);
+  --cubuk: #1f2b25;
+  --tik: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ff9c8c' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 13c2 1 4 4 5 6 3-7 7-12 11-15'/%3E%3C/svg%3E");
+  color-scheme: dark;
 }

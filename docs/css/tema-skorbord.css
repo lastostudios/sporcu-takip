@@ -21,6 +21,10 @@
   --led-sonuk: rgb(255 176 0 / .42);
   --isik: 0 0 6px rgb(255 176 0 / .45);
   --tehlike: #ff7a6b;
+  --gun-sayi: #5d666d;
+  --gun-dolgu: #2b3035;
+  --girdi: #0a0b0c;
+  --menu-zemin: #121416;
   --kalin: 2px solid var(--hat);
   --kose: 4px;
   --dev: "Barlow Condensed", "Arial Narrow", sans-serif;
@@ -80,8 +84,8 @@
   & .hafta { color: var(--soluk); letter-spacing: .08em; }
   & .gunler { gap: 3px; padding: 0; }
   & .gun { margin: 0; border: 1px solid var(--ince); border-radius: 3px; background: var(--kagit); color: var(--soluk); }
-  & .gun .sayi { font-size: .9375rem; color: #5d666d; text-shadow: none; }
-  & .gun .dolgu { color: #2b3035; }
+  & .gun .sayi { font-size: .9375rem; color: var(--gun-sayi); text-shadow: none; }
+  & .gun .dolgu { color: var(--gun-dolgu); }
   & .gun.tamamlandi .sayi { color: var(--led); text-shadow: var(--isik); }
   & .gun.tamamlandi .dolgu { color: var(--led-sonuk); text-shadow: none; }
   & .gun.bugun { border: 2px solid var(--ana); background: var(--kagit); color: var(--yazi); }
@@ -89,7 +93,7 @@
   & .gun i { inset: auto 3px 3px; height: 3px; }
   & .gun small { font: 600 .75rem/1.3 var(--dev); letter-spacing: .04em; text-transform: uppercase; color: var(--led); }
   & .gun.planlandi small { border: 0; color: var(--led-sonuk); }
-  & .gun.gitmedi small { color: #6b737a; }
+  & .gun.gitmedi small { color: var(--gun-sayi); }
   & .gun:active { background: var(--ince); color: var(--yazi); }
 
   /* İdmanlar: paneller */
@@ -121,17 +125,17 @@
   & .secenek button { letter-spacing: .06em; text-transform: uppercase; }
   & .grafik line { stroke: var(--ince); }
   & .grafik text { fill: var(--soluk); }
-  & .grafik polyline { stroke: var(--led); stroke-width: 2.5; filter: drop-shadow(0 0 3px rgb(255 176 0 / .5)); }
+  & .grafik polyline { stroke: var(--led); stroke-width: 2.5; filter: drop-shadow(var(--isik)); }
   & .grafik circle { fill: var(--led); stroke: var(--kagit); }
   & .satirlar { border-color: var(--ince); }
   & .satirlar .dugme { border-color: var(--ince); text-transform: none; letter-spacing: .02em; font-family: var(--govde); }
   & .bolum input:not([type]), & .bolum select { background: var(--zemin); }
 
   /* Formlar */
-  & input:not([type]), & input[type=date], & select { border: 2px solid var(--hat); border-radius: 4px; background: #0a0b0c; font-weight: 400; }
+  & input:not([type]), & input[type=date], & select { border: 2px solid var(--hat); border-radius: 4px; background: var(--girdi); font-weight: 400; }
   & .kayit-hareketler input { font: 700 1.25rem/1.2 var(--sayi); color: var(--led); }
   & .kayit-hareketler input::placeholder { color: var(--soluk); }
-  & .kutu input { border: 2px solid var(--hat); background: #0a0b0c; }
+  & .kutu input { border: 2px solid var(--hat); background: var(--girdi); }
 
   /* Yakında */
   & .yakinda { border: var(--kalin); border-radius: 6px; }
@@ -158,7 +162,7 @@
   & .oneriler li { border-color: var(--ince); }
 
   /* Alt menü */
-  & nav { background: #121416; border-top: var(--kalin); }
+  & nav { background: var(--menu-zemin); border-top: var(--kalin); }
   & nav button { color: var(--soluk); letter-spacing: .08em; }
   & nav [aria-current] { border-color: var(--ana); color: var(--ana); text-shadow: var(--isik); }
 
@@ -168,4 +172,28 @@
   & .noktalar .secili { background: var(--ana); box-shadow: var(--isik); }
 
   & #bildirim { border: 2px solid var(--ana); border-radius: 4px; background: var(--zemin); color: var(--ana); }
+}
+
+/* Gündüz: açık gri metal panel, koyu LCD rakamlar, sönük bölümler gölge gibi. */
+[data-tema="skorbord"][data-mod="gunduz"], [data-mod="gunduz"] [data-tema="skorbord"] {
+  --zemin: #c4c9cd;
+  --kagit: #d9dde0;
+  --dugme-zemin: #e6e9eb;
+  --yazi: #121517;
+  --soluk: #3f464c;
+  --ince: #aab0b5;
+  --hat: #6f787f;
+  --ana: #a84b00;
+  --ana-yazi: #fff;
+  --led: #15191c;
+  --led-sonuk: rgb(21 25 28 / .16);
+  --isik: none;
+  --tehlike: #9e1b10;
+  --gun-sayi: #4f575e;
+  --gun-dolgu: rgb(21 25 28 / .1);
+  --girdi: #f1f3f4;
+  --menu-zemin: #d0d4d7;
+  --cubuk: #c4c9cd;
+  --tik: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='4'%3E%3Cpath d='m4 12 6 6L20 6'/%3E%3C/svg%3E");
+  color-scheme: light;
 }
