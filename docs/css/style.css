@@ -188,7 +188,7 @@ input:not([type]), input[type=date], select {
 .kutu input { appearance: none; -webkit-appearance: none; width: 30px; height: 30px; flex: none; margin: 0; border: var(--kalin); border-radius: var(--kose); background: var(--kagit); }
 .kutu input:checked { background: var(--ana) var(--tik) center / 22px no-repeat; }
 
-/* Geçici tasarım seçici: her kutu kendi temasının renk ve yazı tipiyle */
+/* Tasarım seçici: her kutu kendi temasının renk ve yazı tipiyle */
 .tasarimlar { --secim: var(--yazi); margin: 20px 0 8px; }
 .tasarimlar > div { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 10px; }
 .onizleme {

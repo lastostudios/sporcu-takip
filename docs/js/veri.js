@@ -219,7 +219,7 @@ export function dogrula(d) {
     kabul: mantik(ek.kabul),
     ayarlar: {
       dil: ek.ayarlar.dil, kiloSor: mantik(ek.ayarlar.kiloSor), olcuHatirlat: mantik(ek.ayarlar.olcuHatirlat ?? false),
-      tema: ek.ayarlar.tema ?? '',
+      tema: ek.ayarlar.tema === 'klasik' ? '' : ek.ayarlar.tema ?? '', // Klasik kaldırıldı: varsayılana geç
       gorunum: ek.ayarlar.gorunum ?? '',
     },
   };

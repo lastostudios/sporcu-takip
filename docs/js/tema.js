@@ -1,6 +1,6 @@
 // Tasarım ve gündüz/gece seçimi. Sayfa çizilmeden önce, düz betik olarak çalışır; açılışta bir an yanlış renk görünmesin.
-// TEMALAR ve temaUygula app.js'ten de kullanılır. Tasarım seçici geçici: kaldırma adımları README'de, "Designs" altında.
-const TEMALAR = ['spor-salonu', 'klasik', 'defter', 'premium', 'skorbord']; // ilki varsayılan
+// TEMALAR ve temaUygula app.js'ten de kullanılır.
+const TEMALAR = ['spor-salonu', 'defter', 'premium', 'skorbord']; // ilki varsayılan
 const sistemGece = matchMedia('(prefers-color-scheme: dark)');
 let sonAyarlar; // telefonun modu değişince yeniden uygulamak için
 

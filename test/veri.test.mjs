@@ -110,6 +110,8 @@ test('yedek doğrulama', () => {
     olculer: { '2026-12-10': { bel: 84.5, sagKol: 38 } }, ayarlar: { dil: 'en', kiloSor: false, olcuHatirlat: true, tema: 'defter', gorunum: 'gece' },
   };
   assert.deepEqual(dogrula(JSON.parse(JSON.stringify(iyi))), iyi);
+  // Klasik tasarım kaldırıldı: seçenler varsayılana geçer
+  assert.equal(dogrula({ ...iyi, ayarlar: { ...iyi.ayarlar, tema: 'klasik' } }).ayarlar.tema, '');
   for (const kotu of [
     null, [], {}, { ...iyi, surum: 3 }, { ...iyi, isim: 5 }, { ...iyi, kayitlar: [] },
     { ...iyi, sablonlar: [{ ...sablon, renk: 'red;x:url(a)' }] },

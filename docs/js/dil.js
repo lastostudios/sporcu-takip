@@ -71,7 +71,7 @@ export const METINLER = {
     global_siralama: 'Global Sıralama', yakinda: 'Çok yakında', yakinda_metin: 'Arkadaşlarını ekleyip yarışabileceksin',
     /* Ayarlar */
     gorunum: 'Görünüm', gorunum_sistem: 'Sistem (telefonun ayarı)', gunduz: 'Gündüz', gece: 'Gece',
-    tasarim: 'Tasarım', 'tema_spor-salonu': 'Spor Salonu', tema_klasik: 'Klasik', tema_defter: 'Antrenman Defteri', tema_premium: 'Sade Premium', tema_skorbord: 'Skorbord',
+    tasarim: 'Tasarım', 'tema_spor-salonu': 'Spor Salonu', tema_defter: 'Antrenman Defteri', tema_premium: 'Sade Premium', tema_skorbord: 'Skorbord',
     ayarlar: 'Ayarlar', dil: 'Dil', dil_oto: 'Otomatik (telefonun dili)', kilo_sor: 'Her gün kilomu sor', tanitim_tekrar: 'Tanıtımı tekrar izle',
     yedekleme: 'Yedekleme', yedek_metin: 'Verilerin yalnızca bu telefonda durur. Telefon verileri silebilir; ara sıra yedek al.',
     yedek_indir: 'Yedeği indir', yedek_yukle: 'Yedeği yükle', yedek_iniyor: 'Yedek indiriliyor',
@@ -82,7 +82,7 @@ export const METINLER = {
     hepsini_sil_metin: 'İdmanların, takvimin, kiloların, ölçülerin ve profilin silinecek. Yedeğin yoksa geri getirilemez.',
     emin_misin: 'Emin misin?', emin_metin: 'Bu son onay. Her şey bu telefondan kalıcı olarak silinecek.', evet_sil: 'Evet, hepsini sil', devam_sil: 'Devam',
     oneri_sikayet: 'Öneri / Şikâyet', eposta_surum: 'Uygulama sürümü: {surum}',
-    hakkinda: 'Hakkında', surum: 'Sürüm {surum}', kaynak: 'Kaynak kodu (GitHub)', gizlilik: 'Gizlilik politikası', kosullar: 'Kullanım koşulları',
+    hakkinda: 'Hakkında', surum: 'Sürüm {surum}', gizlilik: 'Gizlilik politikası', kosullar: 'Kullanım koşulları',
   },
   en: {
     yerel: 'en-US',
@@ -145,7 +145,7 @@ export const METINLER = {
     o_onKol: 'Forearm', o_uyluk: 'Thigh', o_baldir: 'Calf', o_boyun: 'Neck',
     global_siralama: 'Global Ranking', yakinda: 'Coming soon', yakinda_metin: 'You will be able to add friends and compete',
     gorunum: 'Appearance', gorunum_sistem: 'System (phone setting)', gunduz: 'Light', gece: 'Dark',
-    tasarim: 'Design', 'tema_spor-salonu': 'Gym', tema_klasik: 'Classic', tema_defter: 'Training Log', tema_premium: 'Calm Premium', tema_skorbord: 'Scoreboard',
+    tasarim: 'Design', 'tema_spor-salonu': 'Gym', tema_defter: 'Training Log', tema_premium: 'Calm Premium', tema_skorbord: 'Scoreboard',
     ayarlar: 'Settings', dil: 'Language', dil_oto: 'Automatic (phone language)', kilo_sor: 'Ask my weight every day', tanitim_tekrar: 'Watch the introduction again',
     yedekleme: 'Backup', yedek_metin: 'Your data stays only on this phone. The phone may clear it, so back up from time to time.',
     yedek_indir: 'Download backup', yedek_yukle: 'Load backup', yedek_iniyor: 'Downloading backup',
@@ -156,7 +156,7 @@ export const METINLER = {
     hepsini_sil_metin: 'Your workouts, calendar, weights, measurements and profile will be deleted. Without a backup they cannot be recovered.',
     emin_misin: 'Are you sure?', emin_metin: 'This is the last confirmation. Everything will be permanently deleted from this phone.', evet_sil: 'Yes, delete all', devam_sil: 'Continue',
     oneri_sikayet: 'Feedback', eposta_surum: 'App version: {surum}',
-    hakkinda: 'About', surum: 'Version {surum}', kaynak: 'Source code (GitHub)', gizlilik: 'Privacy policy', kosullar: 'Terms of use',
+    hakkinda: 'About', surum: 'Version {surum}', gizlilik: 'Privacy policy', kosullar: 'Terms of use',
   },
 };
 

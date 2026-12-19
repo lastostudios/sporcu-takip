@@ -43,7 +43,7 @@
   & a:not(.dugme) { color: var(--ana); font-weight: 500; }
   & :focus-visible { outline: 3px solid color-mix(in srgb, var(--ana) 50%, transparent); outline-offset: 2px; }
 
-  & .dugme { border: 0; box-shadow: var(--golge); font-weight: 600; }
+  & .dugme { border: 0; box-shadow: var(--dugme-cizgi, var(--golge)); font-weight: 600; }
   & .dugme.ana { box-shadow: none; }
   & .dugme.sade { box-shadow: none; color: var(--ana); }
   & .dugme.tehlike { color: var(--tehlike); }
@@ -193,7 +193,8 @@
 [data-tema="premium"][data-mod="gece"], [data-mod="gece"] [data-tema="premium"] {
   --zemin: #000;
   --kagit: #1c1c1e;
-  --dugme-zemin: #2c2c2e;
+  --dugme-zemin: #3a3a3c;
+  --dugme-cizgi: inset 0 0 0 1px rgb(255 255 255 / .18);
   --yazi: #f5f5f7;
   --soluk: #a1a1a6;
   --ince: #2c2c2e;

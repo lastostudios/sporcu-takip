@@ -855,7 +855,7 @@ $('dil').addEventListener('change', (e) => {
   dilUygula();
   ciz();
 });
-/* Geçici tasarım seçici; kaldırma adımları README'de ("Designs"). TEMALAR ve temaUygula js/tema.js'te. */
+/* Tasarım seçici. TEMALAR ve temaUygula js/tema.js'te. */
 
 function cizTasarimlar() {
   $('tasarimlar').innerHTML = TEMALAR.map((tema) => `<label class="onizleme" data-tema="${tema}" for="tema-${tema}">
@@ -945,7 +945,7 @@ function tanitimAc() {
     <section>
       <h2>${t(`tanitim_${i + 1}`)}</h2>
       <p>${t(`tanitim_${i + 1}_metin`)}</p>
-      <div class="parca"><img src="img/tanitim-${dil}-${i + 1}.webp" alt=""></div>
+      <div class="parca"><img src="img/tanitim-${document.documentElement.dataset.tema}-${document.documentElement.dataset.mod}-${dil}-${i + 1}.webp" alt=""></div>
     </section>`).join('');
   $('tanitim').showModal();
   $('tanitim').focus(); // yoksa odak "Atla" düğmesine gider
