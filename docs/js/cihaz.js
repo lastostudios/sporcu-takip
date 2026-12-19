@@ -85,6 +85,15 @@ var Cihaz = (() => { // var: veri.js globalThis.Cihaz ile ulaşır
     }
   }
 
+  const iptalDegilse = (hata) => { if (hata?.code !== 'IPTAL') throw hata; return null; };
+
+  /** Android: yedeği İndirilenler klasörüne yazar (eklenti: android/.../YedekPlugin.java).
+   *  Döner: { ad: kaydedilen ad, indirilenler: Android 8-9'da false, yeri kullanıcı seçti }; vazgeçilirse null. */
+  const indir = (ad, metin) => cagir('Yedek', 'kaydet', { ad, metin }).catch(iptalDegilse);
+
+  /** Android: İndirilenler klasöründe açılan seçiciden dosya metni; vazgeçilirse null. */
+  const ac = () => cagir('Yedek', 'ac').then(({ metin }) => metin, iptalDegilse);
+
   /** Üst durum çubuğu: Android'de renk, iki platformda yazı rengi. */
   function cubuk(renk) {
     if (!yerli || !/^#[0-9a-f]{6}$/i.test(renk)) return;
@@ -115,5 +124,5 @@ var Cihaz = (() => { // var: veri.js globalThis.Cihaz ile ulaşır
     if (android) cagir('StatusBar', 'setOverlaysWebView', { overlay: false }).catch(() => {});
     cap.addListener('App', 'backButton', geri);
   }
-  return { yerli, hazirla, sakla, sil, paylas, cubuk, geri };
+  return { yerli, android, hazirla, sakla, sil, paylas, indir, ac, cubuk, geri };
 })();

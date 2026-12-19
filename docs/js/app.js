@@ -11,7 +11,7 @@ const RENKLER = {
   sari: '#facc15', mor: '#c084fc', turkuaz: '#2dd4bf', kirmizi: '#f87171',
 };
 
-const UYGULAMA_SURUMU = '1.0.0';
+const UYGULAMA_SURUMU = '1.0.1';
 const EPOSTA = 'lastogroup@gmail.com';
 
 const ROZETLER = {
@@ -93,10 +93,10 @@ function sor({ baslik, metin, evet, tehlike = false }) {
 }
 
 let bildirimZamani;
-function bildir(metin) {
+function bildir(metin, sure = 2500) {
   $('bildirim').textContent = metin;
   clearTimeout(bildirimZamani);
-  bildirimZamani = setTimeout(() => { $('bildirim').textContent = ''; }, 2500);
+  bildirimZamani = setTimeout(() => { $('bildirim').textContent = ''; }, sure);
 }
 
 const anahtardan = (gun) => {
@@ -879,13 +879,26 @@ $('hepsini-sil').addEventListener('click', async () => {
   }
 });
 
+const yedekAdi = () => `sporcu-takip-yedek-${bugun()}.json`;
+const yedekHatasi = () => sor({ baslik: t('yedek_hata_indir'), metin: t('yedek_hata_indir_metin') });
+
+/** Android'de İndirilenler'e kaydeder, iPhone'da paylaşım menüsünü açar ("Dosyalara Kaydet"). */
 $('yedek-indir').addEventListener('click', async () => {
-  const dosya = new File([JSON.stringify(veri, null, 2)], `sporcu-takip-yedek-${bugun()}.json`, { type: 'application/json' });
+  const dosya = new File([JSON.stringify(veri, null, 2)], yedekAdi(), { type: 'application/json' });
+  if (Cihaz.android) {
+    try {
+      const sonuc = await Cihaz.indir(dosya.name, await dosya.text());
+      if (sonuc) bildir(t(sonuc.indirilenler ? 'yedek_kaydedildi' : 'yedek_kaydedildi_yer', { ad: sonuc.ad }), 6000);
+    } catch {
+      yedekHatasi();
+    }
+    return;
+  }
   if (Cihaz.yerli) {
     try {
-      await Cihaz.paylas(dosya.name, await dosya.text());
+      await Cihaz.paylas(dosya.name, JSON.stringify(veri, null, 2));
     } catch {
-      sor({ baslik: t('yedek_hata_indir'), metin: t('yedek_hata_indir_metin') });
+      yedekHatasi();
     }
     return;
   }
@@ -906,18 +919,50 @@ $('yedek-indir').addEventListener('click', async () => {
   bildir(t('yedek_iniyor'));
 });
 
-$('yedek-yukle').addEventListener('click', () => $('yedek-dosya').click());
-$('yedek-dosya').addEventListener('change', async (e) => {
-  const [dosya] = e.target.files;
-  if (!dosya) return;
-  let yeni;
+// Yalnızca Android'de görünür: Drive, WhatsApp... için
+$('yedek-paylas').addEventListener('click', async () => {
   try {
-    yeni = dogrula(JSON.parse(await dosya.text()));
+    await Cihaz.paylas(yedekAdi(), JSON.stringify(veri, null, 2));
+  } catch {
+    yedekHatasi();
+  }
+});
+
+$('yedek-yukle').addEventListener('click', async () => {
+  if (!Cihaz.android) {
+    $('yedek-dosya').click();
+    return;
+  }
+  let metin;
+  try {
+    metin = await Cihaz.ac(); // seçici İndirilenler klasöründe açılır
   } catch {
     sor({ baslik: t('yedek_hata'), metin: t('yedek_hata_metin') });
     return;
+  }
+  if (metin != null) yedekYukle(metin);
+});
+$('yedek-dosya').addEventListener('change', async (e) => {
+  const [dosya] = e.target.files;
+  if (!dosya) return;
+  let metin;
+  try {
+    metin = await dosya.text();
+  } catch {
+    metin = '';
   } finally {
     e.target.value = ''; // aynı dosya tekrar seçilebilsin
+  }
+  yedekYukle(metin);
+});
+
+async function yedekYukle(dosyaMetni) {
+  let yeni;
+  try {
+    yeni = dogrula(JSON.parse(dosyaMetni));
+  } catch {
+    sor({ baslik: t('yedek_hata'), metin: t('yedek_hata_metin') });
+    return;
   }
   const metin = t('yedek_soru_metin', { s: yeni.sablonlar.length, k: Object.keys(yeni.kayitlar).length });
   if (await sor({ baslik: t('yedek_soru'), metin, evet: t('yukle') }) && degistir((v) => Object.assign(v, yeni, { tanitim: v.tanitim, kabul: v.kabul }))) {
@@ -926,7 +971,7 @@ $('yedek-dosya').addEventListener('change', async (e) => {
     temaUygula(veri.ayarlar);
     bildir(t('yedek_yuklendi'));
   }
-});
+}
 
 /* Yakında gelecekler: örnek liste, gerçek kişi veya veri yok */
 
@@ -938,7 +983,7 @@ for (const liste of document.querySelectorAll('.siralama')) {
 
 /* Tanıtım ve ilk ayarlar */
 
-const TANITIM_SAYFASI = 4;
+const TANITIM_SAYFASI = 6;
 const sayfalar = $('tanitim-sayfalar');
 const tanitimSayfasi = () => Math.round(sayfalar.scrollLeft / sayfalar.clientWidth);
 
@@ -949,17 +994,67 @@ function cizTanitimAlti() {
   $('tanitim-ileri').textContent = t(s === TANITIM_SAYFASI - 1 ? 'basla' : 'ileri');
 }
 
+/** Tanıtım görselleri: uygulamanın kendi bileşenleri, örnek veriyle. Resim değil; her ekranda net, tasarıma ve moda uyar. */
+function tanitimVitrinleri() {
+  const en = dil === 'en';
+  const [gogus, sirt, bacak] = [
+    [en ? 'Chest' : 'Göğüs', RENKLER.turuncu, en ? ['Bench press', 'Incline dumbbell press', 'Push-up'] : ['Bench press', 'Eğimli dambıl press', 'Şınav']],
+    [en ? 'Back' : 'Sırt', RENKLER.mavi, []], [en ? 'Legs' : 'Bacak', RENKLER.yesil, []],
+  ].map(([ad, renk, hareketler]) => ({ id: '', ad, renk, hareketler: hareketler.map((h) => ({ ad: h, not: '' })) }));
+  const hafta = `<div class="hafta">${Array.from({ length: 7 }, (_, i) =>
+    `<span>${tarihYaz(new Date(2024, 0, 1 + i), { weekday: 'short' })}</span>`).join('')}</div>`;
+  // gunler: [gün sayısı, idman, durum]; bugün sınıfı ayrı
+  const gunler = (liste, bugunNo) => `<div class="gunler">${liste.map(([g, s, durum]) =>
+    `<span class="gun${g === bugunNo ? ' bugun' : ''}${s ? ` ${durum}` : ''}"${s ? ` style="--renk:${s.renk}"` : ''}>${sayi(g, 2)}${
+      s ? `<i></i><small>${esc(s.ad)}</small>` : ''}</span>`).join('')}</div>`;
+  const tamam = 'tamamlandi';
+  const dev = (metin, ikonAd) => `<p class="dev"><span>${esc(metin)}</span><i>${ikon(ikonAd)}</i></p>`;
+  const kg = (ad, deger, gecen) => `<li><span>${esc(ad)}</span><label><input value="${deger === undefined ? '' : sayiYaz(deger)}"
+    placeholder="${t('gecen', { n: sayiYaz(gecen) })}" tabindex="-1">kg</label></li>`;
+  return [
+    `<div class="liste">${sablonKarti(gogus)}</div>
+      <p class="v-baslik">${t('onerilen')}</p>
+      <div class="etiketler">${(en ? ['Dips', 'Pec deck', 'Cable fly'] : ['Dips', 'Pec deck', 'Kablo çapraz']).map((ad) =>
+        `<span>${ikon('arti')}${esc(ad)}</span>`).join('')}</div>`,
+    `${dev(t('bugun_idman', { ad: bacak.ad }), 'arti')}${hafta}
+      ${gunler([[8, gogus, tamam], [9], [10, sirt, tamam], [11], [12, bacak, tamam], [13], [14], [15, gogus, tamam], [16], [17, sirt, tamam], [18], [19], [20], [21]], 18)}`,
+    `${hafta}${gunler([[15, gogus, tamam], [16, sirt, 'gitmedi'], [17], [18, bacak, 'planlandi'], [19], [20, gogus, 'planlandi'], [21]], 17)}
+      <h3 class="kayit-ad" style="--renk:${bacak.renk}">${esc(bacak.ad)}</h3>
+      <div class="gittin"><p class="soluk">${t('gittin_mi')}</p><div class="ikili">${cevapDugmeleri()}</div></div>`,
+    `<h3 class="kayit-ad" style="--renk:${gogus.renk}">${esc(gogus.ad)}</h3>
+      <ul class="kayit-hareketler">${kg(gogus.hareketler[0].ad, 62.5, 60)}${kg(gogus.hareketler[1].ad, 24, 22.5)}${kg(gogus.hareketler[2].ad, undefined, 20)}</ul>`,
+    `<dl class="rakamlar"><div class="buyuk"><dt>${t('puan')}</dt><dd>${sayi(1240, 4)}</dd></div>
+      <div><dt>${t('rutbe')}</dt><dd>${rozet('altin')}${t('altin')}</dd></div></dl>
+      <dl class="durum">${[['seri', t('seri_hafta', { n: sayi(6, 2) }), 0.5], ['bu_hafta', `${sayi(2)}/${sayi(3)}`, 2 / 3]]
+        .map(([ad, deger, doluluk]) => `<div class="d-${ad}"${doluluk === undefined ? '' : ` style="--doluluk:${doluluk}"`}><dt>${t(ad)}</dt><dd>${deger}</dd></div>`).join('')}</dl>`,
+    `<div class="tasarimlar"><div>${TEMALAR.map((tema) => `<span class="onizleme${tema === document.documentElement.dataset.tema ? ' secili' : ''}" data-tema="${tema}">
+      <b>Aa 42</b><i></i><span>${t(`tema_${tema}`)}</span></span>`).join('')}</div></div>
+      <dl class="rakamlar"><div><dt>${t('guncel_kilo')}</dt><dd>${t('kg', { n: sayiYaz(79.3) })}</dd></div>
+      <div><dt>${t('o_bel')}</dt><dd>${sayiYaz(84)} cm</dd></div></dl>`,
+  ];
+}
+
+/** Vitrin sabit genişlikte çizilir, sayfaya sığacak kadar küçültülür. */
+function vitrinOlcekle() {
+  for (const v of sayfalar.querySelectorAll('.vitrin')) {
+    const kutu = v.parentElement;
+    v.style.setProperty('--olcek', Math.min(1, (kutu.clientWidth * 0.86) / v.offsetWidth, (kutu.clientHeight * 0.9) / v.offsetHeight));
+  }
+}
+
 /** Kapanınca çözülür. */
 function tanitimAc() {
-  sayfalar.innerHTML = Array.from({ length: TANITIM_SAYFASI }, (_, i) => `
+  const vitrinler = tanitimVitrinleri();
+  sayfalar.innerHTML = vitrinler.map((vitrin, i) => `
     <section>
       <h2>${t(`tanitim_${i + 1}`)}</h2>
       <p>${t(`tanitim_${i + 1}_metin`)}</p>
-      <div class="parca"><img src="img/tanitim-${document.documentElement.dataset.tema}-${document.documentElement.dataset.mod}-${dil}-${i + 1}.webp" alt=""></div>
+      <div class="parca"><div class="vitrin" inert aria-hidden="true">${vitrin}</div></div>
     </section>`).join('');
   $('tanitim').showModal();
   $('tanitim').focus(); // yoksa odak "Atla" düğmesine gider
   sayfalar.scrollLeft = 0;
+  vitrinOlcekle();
   cizTanitimAlti();
   return new Promise((coz) => {
     $('tanitim').addEventListener('close', () => {
@@ -970,6 +1065,7 @@ function tanitimAc() {
 }
 
 sayfalar.addEventListener('scroll', cizTanitimAlti);
+addEventListener('resize', () => { if ($('tanitim').open) vitrinOlcekle(); });
 $('tanitim-atla').addEventListener('click', () => $('tanitim').close());
 $('tanitim-ileri').addEventListener('click', () => {
   const s = tanitimSayfasi();
@@ -1048,4 +1144,5 @@ addEventListener('storage', () => {
 
 navigator.storage?.persist?.();
 if (!Cihaz.yerli) navigator.serviceWorker?.register('sw.js'); // uygulamada dosyalar zaten pakette
-else $('yedek-dosya').removeAttribute('accept'); // Android dosya seçicisi .json uzantısını tanımayabilir; içerik zaten denetlenir
+else $('yedek-dosya').removeAttribute('accept');
+$('yedek-paylas').hidden = !Cihaz.android; // Android dosya seçicisi .json uzantısını tanımayabilir; içerik zaten denetlenir

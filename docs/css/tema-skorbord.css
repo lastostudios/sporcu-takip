@@ -155,7 +155,7 @@
 [data-tema="skorbord"] .hareketler { border-top: var(--kalin); }
 [data-tema="skorbord"] .hareketler > li { border-color: var(--ince); }
 [data-tema="skorbord"] .hareketler > li > div span { font: 700 1.25rem/1 var(--sayi); color: var(--led); }
-[data-tema="skorbord"] .etiketler button { border-color: var(--hat); background: var(--dugme-zemin); letter-spacing: .02em; }
+[data-tema="skorbord"] .etiketler button, [data-tema="skorbord"] .vitrin .etiketler span { border-color: var(--hat); background: var(--dugme-zemin); letter-spacing: .02em; }
 [data-tema="skorbord"] .oneriler { border: var(--kalin); border-radius: 4px; background: var(--kagit); }
 [data-tema="skorbord"] .oneriler li { border-color: var(--ince); }
 

@@ -156,7 +156,7 @@
 [data-tema="defter"] .hareketler { border-top: 1px solid var(--ince); }
 [data-tema="defter"] .hareketler > li { border-bottom: 1px solid var(--ince); }
 [data-tema="defter"] .hareketler > li > div span { font-weight: 700; }
-[data-tema="defter"] .etiketler button { border: 2px solid var(--yazi); border-radius: var(--el); background: var(--kagit); }
+[data-tema="defter"] .etiketler button, [data-tema="defter"] .vitrin .etiketler span { border: 2px solid var(--yazi); border-radius: var(--el); background: var(--kagit); }
 [data-tema="defter"] .oneriler { border: 2px solid var(--yazi); border-radius: 4px; background: var(--kagit); }
 [data-tema="defter"] .oneriler li { border-color: var(--ince); }
 [data-tema="defter"] .oneriler li:is([aria-selected="true"], :active) { background: var(--vurgu-zemin); color: var(--yazi); }
@@ -169,7 +169,7 @@
 /* Tanıtım: deftere yapıştırılmış fotoğraf */
 [data-tema="defter"] .sayfalar h2 { font-size: min(5rem, 19vw, 13vh); }
 [data-tema="defter"] .parca::before { display: none; }
-[data-tema="defter"] .parca img { border: 6px solid var(--kagit); outline: 1px solid var(--ince); }
+[data-tema="defter"] .vitrin { background: var(--doku), var(--zemin); border: 6px solid var(--kagit); outline: 1px solid var(--ince); }
 [data-tema="defter"] .noktalar i { height: 4px; border-radius: 2px; background: var(--ince); }
 [data-tema="defter"] .noktalar .secili { background: var(--ana); }
 [data-tema="defter"] #bildirim { border-radius: var(--el); }

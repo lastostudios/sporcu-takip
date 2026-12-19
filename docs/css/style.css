@@ -206,6 +206,9 @@ input:not([type]), input[type=date], select {
 /* Ayar satırları */
 .satirlar { margin: 8px 0 20px; border-top: 1px solid var(--hat); }
 .satirlar .dugme { justify-content: flex-start; padding: 10px 4px; border: 0; border-bottom: 1px solid var(--hat); border-radius: 0; background: none; text-align: left; text-transform: none; }
+.yan-yana { display: flex; }
+.yan-yana > :first-child { flex: 1; min-width: 0; }
+.satirlar .yan-yana > .dugme + .dugme { flex: none; width: auto; padding-inline: 14px; border-left: 1px solid var(--hat); }
 .satirlar .dugme:active { background: var(--yazi); color: var(--kagit); }
 
 /* Çok yakında */
@@ -310,9 +313,32 @@ legend { padding: 0; margin-bottom: 8px; font-weight: 700; }
 .sayfalar p { margin-top: 8px; font-size: 1.125rem; font-weight: 600; line-height: 1.4; }
 .parca { position: relative; flex: 1; min-height: 0; margin-top: 12px; display: grid; grid-template: 100% / 100%; place-items: center; overflow: hidden; }
 .parca::before { content: ""; position: absolute; inset: 0; background: var(--yazi); clip-path: polygon(0 14%, 100% 0, 100% 86%, 0 100%); }
-.parca img { position: relative; max-width: min(104%, 460px); max-height: 92%; transform: rotate(-4deg); }
+/* Vitrin: uygulamanın gerçek bileşenleri, 340 px genişlikte çizilip sığacak kadar küçültülür (app.js vitrinOlcekle). */
+.vitrin {
+  --aci: -4deg; position: relative; flex: none; width: 340px; padding: 16px; background: var(--zemin); color: var(--yazi);
+  transform: rotate(var(--aci)) scale(var(--olcek, 1)); pointer-events: none;
+}
 section:nth-child(even) .parca::before { clip-path: polygon(0 0, 100% 14%, 100% 100%, 0 86%); }
-section:nth-child(even) .parca img { transform: rotate(4deg); }
+section:nth-child(even) .vitrin { --aci: 4deg; }
+.vitrin > :first-child { margin-top: 0; }
+.vitrin .dev { font-size: 2.5rem; }
+.vitrin .dev i { width: 48px; height: 48px; margin-bottom: 4px; }
+.vitrin .hafta { margin-top: 14px; }
+.vitrin .gun { min-height: 52px; }
+.vitrin .kayit-ad { margin-top: 18px; font-size: 2.25rem; }
+.vitrin .kayit-hareketler { margin-bottom: 0; }
+.vitrin .kayit-hareketler input { width: 112px; }
+.vitrin .gittin { margin-bottom: 0; }
+.vitrin .v-baslik { margin: 14px 0 8px; font-weight: 700; }
+.vitrin .etiketler span { display: flex; align-items: center; gap: 6px; min-height: 40px; padding: 6px 12px 6px 8px; border: 2px solid var(--hat); border-radius: var(--kose); background: var(--kagit); font-weight: 700; }
+.vitrin .etiketler svg { width: 18px; height: 18px; stroke-width: 4; }
+.vitrin .rakamlar { margin: 0 0 4px; }
+.vitrin .tasarimlar { margin: 0 0 16px; }
+.vitrin .tasarimlar > div { grid-template-columns: repeat(2, 1fr); }
+.vitrin .onizleme { min-height: 84px; }
+.vitrin .onizleme.secili { outline: 4px solid var(--secim); outline-offset: 3px; }
+.vitrin .durum { margin-top: 10px; }
+.vitrin .durum div { flex: 1; }
 .noktalar { display: flex; gap: 6px; width: 100%; max-width: 592px; margin: 0 auto; padding: 0 var(--sag) 0 var(--sol); }
 .noktalar i { flex: 1; height: 6px; background: var(--ince); }
 .noktalar .secili { background: var(--yazi); }

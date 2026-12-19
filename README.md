@@ -30,6 +30,7 @@ Node.js 22 veya üstü gerekir.
 
 - Web dosyaları `docs/` içindedir. `docs/` değişince `npx cap sync` çalıştır; dosyalar `android/` ve `ios/` içine kopyalanır.
 - `docs/js/cihaz.js` telefona özel işleri yapar: Preferences'a kayıt, fotoğraf dosyası, paylaşım menüsü, geri tuşu ve durum çubuğu. Web'de bu dosya hiçbir şey yapmaz.
+- Android'de yedek İndirilenler klasörüne kaydedilir ve oradan açılır: `android/app/src/main/java/com/lastostudios/sporcutakip/YedekPlugin.java` (izin istemez; Android 10+ MediaStore, 8-9'da sistemin Kaydet penceresi). iPhone'da paylaşım menüsü açılır.
 - Destek: Android 8 ve üstü (minSdk 26), iOS 15.4 ve üstü (`<dialog>` ve `:has` için 15.4 gerekir).
 - İkon ve açılış ekranının kaynakları `assets/` içindedir. Yeniden üretmek için: `npx @capacitor/assets@3 generate --android --ios --iconBackgroundColor "#f4f1ea" --iconBackgroundColorDark "#1b1b19" --splashBackgroundColor "#f4f1ea" --splashBackgroundColorDark "#1b1b19"`
 
