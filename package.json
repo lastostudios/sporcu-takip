@@ -1,0 +1,22 @@
+{
+  "name": "sporcu-takip",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "cap:sync": "npx cap sync"
+  },
+  "dependencies": {
+    "@capacitor/android": "8.7.1",
+    "@capacitor/app": "8.1.2",
+    "@capacitor/core": "8.7.1",
+    "@capacitor/filesystem": "8.1.6",
+    "@capacitor/ios": "8.7.1",
+    "@capacitor/preferences": "8.0.1",
+    "@capacitor/share": "8.0.3",
+    "@capacitor/status-bar": "8.0.4"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.7.1"
+  }
+}

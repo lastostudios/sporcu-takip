@@ -38,7 +38,9 @@ const sayi = (n, hane = 1) => {
 };
 const GUN_BICIMI = { day: 'numeric', month: 'long', weekday: 'long' };
 
+await Cihaz.hazirla(); // telefonda kayıt Preferences'tan gelir
 let { veri, bozuk } = oku();
+temaUygula(veri.ayarlar);
 let gorunenAy; // ayın ilk günü (Date)
 let seciliGun; // gün panelinde açık olan günün anahtarı
 let taslak; // düzenleyicideki şablon; id yoksa yeni
@@ -872,13 +874,21 @@ $('gorunum').addEventListener('change', (e) => {
 $('hepsini-sil').addEventListener('click', async () => {
   if (await sor({ baslik: t('hepsini_sil_soru'), metin: t('hepsini_sil_metin'), evet: t('devam_sil'), tehlike: true })
     && await sor({ baslik: t('emin_misin'), metin: t('emin_metin'), evet: t('evet_sil'), tehlike: true })) {
-    hepsiniSil();
+    await hepsiniSil();
     location.reload();
   }
 });
 
 $('yedek-indir').addEventListener('click', async () => {
   const dosya = new File([JSON.stringify(veri, null, 2)], `sporcu-takip-yedek-${bugun()}.json`, { type: 'application/json' });
+  if (Cihaz.yerli) {
+    try {
+      await Cihaz.paylas(dosya.name, await dosya.text());
+    } catch {
+      sor({ baslik: t('yedek_hata_indir'), metin: t('yedek_hata_indir_metin') });
+    }
+    return;
+  }
   // iPhone ana ekran uygulamasında indirme bağlantısı güvenilir değil; paylaş menüsündeki "Dosyalara Kaydet" çalışır.
   if (navigator.standalone && navigator.canShare?.({ files: [dosya] })) {
     try {
@@ -1037,4 +1047,5 @@ addEventListener('storage', () => {
 });
 
 navigator.storage?.persist?.();
-navigator.serviceWorker?.register('sw.js');
+if (!Cihaz.yerli) navigator.serviceWorker?.register('sw.js'); // uygulamada dosyalar zaten pakette
+else $('yedek-dosya').removeAttribute('accept'); // Android dosya seçicisi .json uzantısını tanımayabilir; içerik zaten denetlenir

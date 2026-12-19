@@ -1,0 +1,4 @@
+/* Yalnızca profil fotoğrafı seçilirken gösterilir. Gizlilik politikasıyla aynı. */
+"CFBundleDisplayName" = "Sporcu Takip";
+"NSPhotoLibraryUsageDescription" = "Yalnızca profil fotoğrafını seçmek için kullanılır. Fotoğraf cihazında kalır.";
+"NSCameraUsageDescription" = "Yalnızca yeni bir profil fotoğrafı çekersen kullanılır. Fotoğraf cihazında kalır.";

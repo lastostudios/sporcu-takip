@@ -1,0 +1,4 @@
+/* Shown only when the user chooses a profile photo. Matches the privacy policy. */
+"CFBundleDisplayName" = "Sporcu Takip";
+"NSPhotoLibraryUsageDescription" = "Used only to choose your profile photo. The photo stays on your device.";
+"NSCameraUsageDescription" = "Used only if you take a new profile photo. The photo stays on your device.";

@@ -237,9 +237,14 @@ export function oku() {
   }
 }
 
-export const yaz = (veri) => localStorage.setItem(ANAHTAR, JSON.stringify(veri));
+export function yaz(veri) {
+  const ham = JSON.stringify(veri);
+  localStorage.setItem(ANAHTAR, ham);
+  globalThis.Cihaz?.sakla(ham); // telefonda asıl kayıt (js/cihaz.js)
+}
 
-export function hepsiniSil() {
+export async function hepsiniSil() {
   localStorage.removeItem(ANAHTAR);
   localStorage.removeItem(`${ANAHTAR}-bozuk`);
+  await globalThis.Cihaz?.sil();
 }

@@ -1,0 +1,7 @@
+{
+  "appId": "com.lastostudios.sporcutakip",
+  "appName": "Sporcu Takip",
+  "webDir": "docs",
+  "android": { "allowMixedContent": false, "webContentsDebuggingEnabled": false },
+  "plugins": { "StatusBar": { "overlaysWebView": false } }
+}

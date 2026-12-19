@@ -11,7 +11,9 @@ function temaUygula(ayarlar = {}) {
   kok.dataset.tema = TEMALAR.includes(ayarlar.tema) ? ayarlar.tema : TEMALAR[0];
   kok.dataset.mod = ['gunduz', 'gece'].includes(ayarlar.gorunum) ? ayarlar.gorunum : sistemGece.matches ? 'gece' : 'gunduz';
   // Telefonun üst çubuğu temanın rengini alır.
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', getComputedStyle(kok).getPropertyValue('--cubuk').trim());
+  const renk = getComputedStyle(kok).getPropertyValue('--cubuk').trim();
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', renk);
+  if (typeof Cihaz !== 'undefined') Cihaz.cubuk(renk);
 }
 
 sistemGece.addEventListener('change', () => temaUygula(sonAyarlar));

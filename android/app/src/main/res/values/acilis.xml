@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Açılış ekranı zemini: Spor Salonu gündüz -->
+    <color name="acilis_zemin">#F4F1EA</color>
+</resources>

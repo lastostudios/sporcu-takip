@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Sporcu Takip</string>
+    <string name="title_activity_main">Sporcu Takip</string>
+    <string name="package_name">com.lastostudios.sporcutakip</string>
+    <string name="custom_url_scheme">com.lastostudios.sporcutakip</string>
+</resources>
