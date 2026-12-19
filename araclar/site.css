@@ -1,0 +1,22 @@
+/* Yasal site: Spor Salonu görünümünün sade hali. */
+@font-face { font-family: Anton; font-display: swap; src: url(fonts/anton.woff2) format("woff2"); }
+@font-face { font-family: Anton; font-display: swap; src: url(fonts/anton-ext.woff2) format("woff2"); unicode-range: U+0100-0130, U+0132-02BA; }
+@font-face { font-family: Archivo; font-weight: 400 700; font-display: swap; src: url(fonts/archivo.woff2) format("woff2"); }
+@font-face { font-family: Archivo; font-weight: 400 700; font-display: swap; src: url(fonts/archivo-ext.woff2) format("woff2"); unicode-range: U+0100-0130, U+0132-02BA; }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: #f4f1ea; color: #111; font: 400 1.0625rem/1.6 Archivo, system-ui, sans-serif; }
+header { border-top: 10px solid #111; border-bottom: 3px solid #111; padding: 14px 20px; }
+header a { font: 400 1.75rem/1 Anton, Impact, sans-serif; text-transform: uppercase; color: #111; text-decoration: none; }
+header a::before { content: ""; display: inline-block; width: 10px; height: 1.1em; margin-right: 10px; vertical-align: -3px; background: #ffd400; outline: 3px solid #111; }
+main { max-width: 720px; margin: 0 auto; padding: 8px 20px 64px; }
+h1, h2 { font-family: Anton, Impact, sans-serif; font-weight: 400; text-transform: uppercase; line-height: 1.05; }
+h1 { margin: 24px 0 8px; font-size: clamp(2.5rem, 11vw, 4rem); }
+h2 { margin: 28px 0 4px; font-size: 1.5rem; }
+p, li { margin: 8px 0; }
+ul { padding-left: 1.25em; }
+a { color: #111; font-weight: 700; text-decoration-thickness: 3px; text-decoration-color: #ffd400; text-underline-offset: 3px; }
+a:focus-visible { outline: 3px solid #111; outline-offset: 2px; }
+.soluk { color: #57534a; }
+main > p:first-child a { display: inline-block; padding: 12px 4px; }
+article + article { margin-top: 48px; padding-top: 24px; border-top: 3px solid #111; }

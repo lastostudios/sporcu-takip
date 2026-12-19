@@ -329,6 +329,9 @@ dialog.tam::backdrop { background: #000; }
 /* Gizlilik ve koşullar sayfaları */
 .metin { padding-bottom: 48px; }
 .metin article { margin-top: 16px; }
+.metin ul { padding-left: 1.25em; }
+.geri { position: sticky; top: 0; z-index: 1; margin: 0; padding: var(--ust) var(--sag) 0 var(--sol); background: var(--zemin); border-bottom: 1px solid var(--ince); }
+.geri a { display: inline-block; padding: 12px 0; }
 .metin h1 { margin-bottom: 8px; }
 .metin h2 { margin: 24px 0 4px; font-size: 1.375rem; }
 .metin > p a { display: inline-block; padding: 12px 4px; }

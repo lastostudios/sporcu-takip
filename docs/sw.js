@@ -1,5 +1,5 @@
 // docs/ içinde herhangi bir dosya değişince SURUM'u artır; yoksa telefonlar eski sürümde kalır.
-const SURUM = 17;
+const SURUM = 18;
 const ONEK = 'sporcu-takip-v';
 const ONBELLEK = ONEK + SURUM;
 const DOSYALAR = [
