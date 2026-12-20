@@ -4,7 +4,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import test from 'node:test';
 import { dilSec, gunMetni, METINLER } from '../docs/js/dil.js';
 import {
-  agirliklar, ayBilgisi, ayOzeti, bekleyenler, bosVeri, dogrula, gunAnahtari, gunFarki, haftaBasi, ilerleme,
+  agirliklar, ayBilgisi, ayOzeti, bekleyenler, bosVeri, dogrula, eklenebilir, gunAnahtari, ilkAcilisBul, takvimBasi, gunFarki, haftaBasi, ilerleme,
   kayitOlustur, oku, olcuOzeti, olcuZamani, sayiOku, siradaki, sonKayit, yaz,
 } from '../docs/js/veri.js';
 
@@ -59,9 +59,34 @@ test('ağırlıklar', () => {
   assert.equal(agirliklar(hepsi).bul(' BARFİKS '), 42.5);
   assert.equal(agirliklar(hepsi, '2026-12-08').bul('Barfiks'), 40);
   assert.equal(agirliklar(hepsi).bul('Squat'), undefined);
-  assert.equal(kayitOlustur(sablon, '2026-12-08', BUGUN, hepsi['2026-12-08']).hareketler[0].kg, 42.5);
+  assert.equal(kayitOlustur(sablon, '2026-12-09', BUGUN, hepsi['2026-12-08']).hareketler[0].kg, 42.5);
   assert.deepEqual(['42,5', '40.', '', 'abc', '-5', '1000', '1e2'].map((s) => sayiOku(s, 0, 999)),
     [42.5, 40, null, undefined, undefined, undefined, undefined]);
+});
+
+test('geçmişe kayıt sınırı: 7 gün', () => {
+  assert.equal(eklenebilir('2026-12-09', BUGUN), true, '7. gün');
+  assert.equal(eklenebilir('2026-12-08', BUGUN), false, '8. gün');
+  assert.equal(eklenebilir('2027-03-01', BUGUN), true, 'ileri tarih');
+  assert.equal(eklenebilir('2026-01-01', '2026-01-05'), true);
+  assert.equal(eklenebilir('2025-12-28', '2026-01-05'), false, 'yıl dönümü');
+  assert.equal(kayitOlustur(sablon, '2026-12-09', BUGUN).durum, 'tamamlandi');
+  assert.throws(() => kayitOlustur(sablon, '2026-12-08', BUGUN), RangeError);
+});
+
+test('takvim başlangıcı', () => {
+  assert.equal(ilkAcilisBul({}, BUGUN), BUGUN);
+  assert.equal(ilkAcilisBul({ '2026-12-20': kayit(), '2026-10-03': kayit() }, BUGUN), '2026-10-03');
+  assert.equal(ilkAcilisBul({ '2026-12-20': kayit() }, BUGUN), BUGUN, 'yalnızca ileri plan');
+  assert.equal(takvimBasi('2026-12-16', {}), '2026-11-01', 'bir önceki ay');
+  assert.equal(takvimBasi('2026-01-10', {}), '2025-12-01', 'yıl başı');
+  assert.equal(takvimBasi('2026-12-16', { '2026-11-20': kayit() }), '2026-11-01');
+  assert.equal(takvimBasi('2026-12-16', { '2026-03-05': kayit() }), '2026-03-01', 'yedekten eski kayıt');
+  const v = dogrula({ ...bosVeri(), ilkAcilis: '2026-05-02' });
+  assert.equal(v.ilkAcilis, '2026-05-02');
+  const { ilkAcilis, ...eski } = bosVeri();
+  assert.equal(dogrula(eski).ilkAcilis, '', 'eski veri geçer');
+  assert.throws(() => dogrula({ ...bosVeri(), ilkAcilis: '2026-13-01' }));
 });
 
 test('puan ve rütbe', () => {

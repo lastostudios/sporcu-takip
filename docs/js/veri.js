@@ -13,6 +13,7 @@ export const bosVeri = () => ({
   kilolar: {}, // gün: kg
   olculer: {}, // gün: { gogus: 102, bel: 84, ... } cm; boş bırakılan ölçü yazılmaz
   kiloSorulan: '', // kilo penceresinin en son açıldığı gün
+  ilkAcilis: '', // uygulamanın ilk açıldığı gün; boşsa app.js ilkAcilisBul ile doldurur
   tanitim: false, // tanıtım görüldü mü
   kabul: false, // koşullar kabul edildi mi
   ayarlar: { dil: '', kiloSor: true, olcuHatirlat: false, tema: '', gorunum: '' },
@@ -40,6 +41,24 @@ export const ayBilgisi = (yil, ay) => ({
 });
 
 /* Kayıtlar */
+
+const GERI_GUN = 7;
+/** Yeni idman bugün, ileri tarihler ve en fazla 7 gün geriye girilir. */
+export const eklenebilir = (gun, bugun) => gun >= gunEkle(bugun, -GERI_GUN);
+
+/** Eski veride ilk açılış günü yoksa: en eski kayıt, o da yoksa (ya da ileri tarihliyse) bugün. */
+export function ilkAcilisBul(kayitlar, bugun) {
+  const enEski = Object.keys(kayitlar).sort()[0];
+  return enEski && enEski < bugun ? enEski : bugun;
+}
+
+/** Takvimin geri gidebileceği ilk ay (YYYY-AA-01): ilk açılıştan bir önceki ay; yedekten daha eski kayıt geldiyse onun ayı. */
+export function takvimBasi(ilkAcilis, kayitlar) {
+  const [y, a] = ilkAcilis.split('-').map(Number);
+  const once = gunAnahtari(new Date(y, a - 2, 1));
+  const enEski = Object.keys(kayitlar).sort()[0]?.slice(0, 7);
+  return enEski && `${enEski}-01` < once ? `${enEski}-01` : once;
+}
 
 const tamamlananlar = (kayitlar, bugun) =>
   Object.keys(kayitlar).filter((g) => g <= bugun && kayitlar[g].durum === 'tamamlandi').sort();
@@ -70,6 +89,7 @@ export function agirliklar(kayitlar, once = '9999') {
  * Var olan kayıt değiştiriliyorsa durumu ve aynı adlı hareketlerin ağırlıkları korunur.
  */
 export function kayitOlustur({ id, ad, renk, hareketler }, gun, bugun, eski) {
+  if (!eklenebilir(gun, bugun)) throw new RangeError('7 günden eski güne idman eklenemez');
   // "Gitmedim" denen güne idman girmek, plan dışı bir idman yapıldığını söyler.
   const korunan = eski?.durum === 'gitmedi' ? undefined : eski;
   return {
@@ -215,6 +235,7 @@ export function dogrula(d) {
       return [gunu(gun), Object.fromEntries(OLCULER.filter((a) => o[a] !== undefined).map((a) => [a, sayi(o[a], ...OLCU_SINIRI)]))];
     })),
     kiloSorulan: ek.kiloSorulan === '' ? '' : gunu(ek.kiloSorulan),
+    ilkAcilis: (ek.ilkAcilis ?? '') === '' ? '' : gunu(ek.ilkAcilis),
     tanitim: mantik(ek.tanitim),
     kabul: mantik(ek.kabul),
     ayarlar: {

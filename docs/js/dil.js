@@ -28,7 +28,7 @@ export const METINLER = {
     /* Gün paneli */
     hangi_yaptin: 'Hangi idmanı yaptın?', hangi_plan: 'Hangi idmanı planlıyorsun?', once_sablon: 'Önce bir idman şablonu oluşturman gerekiyor.',
     hareket_yok: 'Bu idmanda hareket yok.', degistir: 'Değiştir', kaydedildi: '{ad} kaydedildi', plan_eklendi: '{ad} planlandı',
-    gittin_mi: 'Bu plana uydun mu?', gittim: 'Gittim', gitmedim: 'Gitmedim', gecen: 'geçen: {n} kg', son_agirlik: 'son: {n} kg',
+    gittin_mi: 'Bu plana uydun mu?', eski_gun: 'En fazla 7 gün geriye kayıt girilebilir.', gittim: 'Gittim', gitmedim: 'Gitmedim', gecen: 'geçen: {n} kg', son_agirlik: 'son: {n} kg',
     agirlik: '{ad} ağırlığı, kg', agirlik_hata: 'Ağırlık 0 ile 999 arasında bir sayı olmalı.',
     kayit_sil: 'Kayıt silinsin mi?', kayit_sil_metin: 'Bu günün idman kaydı silinecek.', kayit_silindi: 'Kayıt silindi',
     bekleyen: 'Cevap bekleyen plan', bekleyen_cok: 'Cevap bekleyen {n} plan',
@@ -112,7 +112,7 @@ export const METINLER = {
     rutbe: 'Rank', puan: 'Points', seri: 'Streak', seri_hafta: '{n} wk', bu_hafta: 'This week',
     hangi_yaptin: 'Which workout did you do?', hangi_plan: 'Which workout are you planning?', once_sablon: 'You need to create a workout first.',
     hareket_yok: 'This workout has no exercises.', degistir: 'Change', kaydedildi: '{ad} saved', plan_eklendi: '{ad} planned',
-    gittin_mi: 'Did you stick to this plan?', gittim: 'I went', gitmedim: 'I didn’t go', gecen: 'last: {n} kg', son_agirlik: 'last: {n} kg',
+    gittin_mi: 'Did you stick to this plan?', eski_gun: 'You can log workouts up to 7 days back.', gittim: 'I went', gitmedim: 'I didn’t go', gecen: 'last: {n} kg', son_agirlik: 'last: {n} kg',
     agirlik: '{ad} weight, kg', agirlik_hata: 'Weight must be a number between 0 and 999.',
     kayit_sil: 'Delete this entry?', kayit_sil_metin: 'The workout entry for this day will be deleted.', kayit_silindi: 'Entry deleted',
     bekleyen: 'Plan waiting for an answer', bekleyen_cok: '{n} plans waiting for an answer',

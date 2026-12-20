@@ -1,7 +1,8 @@
 import { basHarfBuyuk, dil, dilSec, gunMetni, sayiYaz, t, tarihYaz } from './dil.js';
 import { ara, hazirla, onerilenler, sade } from './hareket.js';
 import {
-  agirliklar, ayBilgisi, ayOzeti, bekleyenler, dogrula, gunAnahtari, gunFarki, hepsiniSil, ilerleme, kayitOlustur, oku,
+  agirliklar, ayBilgisi, ayOzeti, bekleyenler, dogrula, eklenebilir, gunAnahtari, gunFarki, hepsiniSil, ilerleme, ilkAcilisBul, kayitOlustur, oku,
+  takvimBasi,
   OLCU_SINIRI, OLCULER, olcuOzeti, olcuZamani, RUTBELER, sayiOku, siradaki, sonKayit, yaz,
 } from './veri.js';
 
@@ -11,7 +12,7 @@ const RENKLER = {
   sari: '#facc15', mor: '#c084fc', turkuaz: '#2dd4bf', kirmizi: '#f87171',
 };
 
-const UYGULAMA_SURUMU = '1.0.1';
+const UYGULAMA_SURUMU = '1.0.2';
 const EPOSTA = 'lastogroup@gmail.com';
 
 const ROZETLER = {
@@ -40,6 +41,7 @@ const GUN_BICIMI = { day: 'numeric', month: 'long', weekday: 'long' };
 
 await Cihaz.hazirla(); // telefonda kayıt Preferences'tan gelir
 let { veri, bozuk } = oku();
+veri.ilkAcilis ||= ilkAcilisBul(veri.kayitlar, bugun()); // ilk yazmada kaydedilir
 temaUygula(veri.ayarlar);
 let gorunenAy; // ayın ilk günü (Date)
 let seciliGun; // gün panelinde açık olan günün anahtarı
@@ -221,6 +223,7 @@ function cizTakvim() {
   const { bosluk, gunSayisi } = ayBilgisi(yil, ay);
   const simdi = bugun();
   $('ay-adi').textContent = tarihYaz(gorunenAy, { month: 'long', year: 'numeric' });
+  $('onceki-ay').disabled = gunAnahtari(gorunenAy) <= takvimBasi(veri.ilkAcilis, veri.kayitlar);
   let html = '';
   for (let g = 1; g <= gunSayisi; g++) {
     const tarih = new Date(yil, ay, g);
@@ -239,6 +242,8 @@ function cizTakvim() {
 function ayaGit(fark) {
   const ay = fark ? gorunenAy : new Date();
   gorunenAy = new Date(ay.getFullYear(), ay.getMonth() + fark, 1);
+  const bas = anahtardan(takvimBasi(veri.ilkAcilis, veri.kayitlar));
+  if (gorunenAy < bas) gorunenAy = bas;
   cizTakvim();
 }
 
@@ -265,6 +270,8 @@ $('sonraki-ay').addEventListener('click', () => ayaGit(1));
 function cizGun(degistiriliyor) {
   const k = veri.kayitlar[seciliGun];
   const ic = $('gun-icerik');
+  const acik = eklenebilir(seciliGun, bugun()); // 7 günden eskiyse yalnızca okunur ve silinir
+  const eskiNot = `<p class="soluk">${t('eski_gun')}</p>`;
   if (k && !degistiriliyor) {
     const onceki = agirliklar(veri.kayitlar, seciliGun);
     ic.innerHTML = `
@@ -278,14 +285,17 @@ function cizGun(degistiriliyor) {
           const gecen = onceki.bul(h.ad);
           return `<li><span>${esc(h.ad)}${h.not ? `<small>${esc(h.not)}</small>` : ''}</span>${k.durum === 'gitmedi' ? '' : `
             <label for="agirlik-${i}"><input id="agirlik-${i}" data-sira="${i}" maxlength="6" inputmode="decimal" autocomplete="off" enterkeyhint="done"
-              value="${h.kg === undefined ? '' : sayiYaz(h.kg)}" aria-label="${esc(t('agirlik', { ad: h.ad }))}"
+              value="${h.kg === undefined ? '' : sayiYaz(h.kg)}" ${acik ? '' : 'readonly'} aria-label="${esc(t('agirlik', { ad: h.ad }))}"
               placeholder="${gecen === undefined ? '' : t('gecen', { n: sayiYaz(gecen) })}" aria-describedby="agirlik-hata">kg</label>`}</li>`;
         }).join('')}</ul><p id="agirlik-hata" class="hata" role="alert"></p>`
         : `<p class="soluk">${t('hareket_yok')}</p>`}
+      ${acik ? '' : eskiNot}
       <div class="ikili">
         <button type="button" class="dugme tehlike" data-is="sil">${ikon('sil')}${t('sil')}</button>
-        <button type="button" class="dugme" data-is="degistir">${t('degistir')}</button>
+        ${acik ? `<button type="button" class="dugme" data-is="degistir">${t('degistir')}</button>` : ''}
       </div>`;
+  } else if (!acik) {
+    ic.innerHTML = eskiNot;
   } else if (veri.sablonlar.length) {
     ic.innerHTML = `
       <p class="soluk">${t(seciliGun > bugun() ? 'hangi_plan' : 'hangi_yaptin')}</p>
@@ -965,7 +975,7 @@ async function yedekYukle(dosyaMetni) {
     return;
   }
   const metin = t('yedek_soru_metin', { s: yeni.sablonlar.length, k: Object.keys(yeni.kayitlar).length });
-  if (await sor({ baslik: t('yedek_soru'), metin, evet: t('yukle') }) && degistir((v) => Object.assign(v, yeni, { tanitim: v.tanitim, kabul: v.kabul }))) {
+  if (await sor({ baslik: t('yedek_soru'), metin, evet: t('yukle') }) && degistir((v) => Object.assign(v, yeni, { tanitim: v.tanitim, kabul: v.kabul, ilkAcilis: v.ilkAcilis }))) {
     dilUygula();
     ciz();
     temaUygula(veri.ayarlar);
@@ -1138,6 +1148,7 @@ document.addEventListener('visibilitychange', () => {
 // Aynı anda açık ikinci sekme eski veriyle üzerine yazmasın.
 addEventListener('storage', () => {
   ({ veri } = oku());
+  veri.ilkAcilis ||= ilkAcilisBul(veri.kayitlar, bugun());
   temaUygula(veri.ayarlar);
   ciz();
 });
