@@ -12,3 +12,6 @@ magaza-formlari.md
 *.jks
 *.keystore
 keystore.properties
+
+# Play mağaza görselleri ve metinleri (repoya girmez)
+magaza-gorselleri/
